@@ -378,7 +378,7 @@
         </div>
         <div id="partnerVariancePreview" class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold flex items-center justify-between">
           <span>Opening Variance (Ledger − Statement)</span>
-          <span class="tabular-nums">$0.00 (Matched)</span>
+          <span class="tabular-nums">0.00 (Matched)</span>
         </div>
         <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
           <button type="button" data-close="addPartnerModal" class="px-4 py-2 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50">Cancel</button>
@@ -435,7 +435,7 @@
         </div>
         <div id="varDiffPreview" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold flex items-center justify-between">
           <span>Calculated Variance (Internal − External)</span>
-          <span class="tabular-nums">$0.00</span>
+          <span class="tabular-nums">0.00</span>
         </div>
         <p id="varFormError" class="hidden text-xs font-semibold text-rose-600"></p>
         <div>
@@ -661,16 +661,16 @@
 
     function formatMoney(num, signed = false, currency = 'USD') {
       const val = Number(num) || 0;
-      const cfg = CURRENCY_CONFIG[currency] || { symbol: `${currency} `, decimals: 2 };
+      const cfg = CURRENCY_CONFIG[currency] || { decimals: 2 };
       const absStr = Math.abs(val).toLocaleString('en-US', {
         minimumFractionDigits: cfg.decimals,
         maximumFractionDigits: cfg.decimals
       });
       if (signed) {
-        if (Math.abs(val) < 0.005) return `${cfg.symbol}${(0).toFixed(cfg.decimals)}`;
-        return val > 0 ? `+${cfg.symbol}${absStr}` : `-${cfg.symbol}${absStr}`;
+        if (Math.abs(val) < 0.005) return (0).toFixed(cfg.decimals);
+        return val > 0 ? `+${absStr}` : `-${absStr}`;
       }
-      return val < 0 ? `-${cfg.symbol}${absStr}` : `${cfg.symbol}${absStr}`;
+      return val < 0 ? `-${absStr}` : absStr;
     }
 
     function formatDateShort(isoDate) {
