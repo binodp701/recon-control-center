@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reconciliation Control Center</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fadeIn { animation: fadeIn 0.18s ease-out; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen antialiased">
+
+  <!-- AUTH SCREEN (Shown when signed out) -->
+  <div id="authScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-100 via-indigo-50/40 to-slate-100">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden animate-fadeIn">
+      <div class="px-6 py-5 border-b border-slate-200 bg-slate-50 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base font-extrabold tracking-tight text-slate-900">Reconciliation Control Center</h1>
+          <p class="text-xs text-slate-500">Sign in with Supabase Auth to access live balances</p>
+        </div>
+      </div>
+
+      <form id="authForm" class="p-6 space-y-4 text-sm">
+        <div class="flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+          <button type="button" id="authModeSignIn" class="flex-1 py-1.5 rounded-lg bg-white text-indigo-700 shadow-sm transition">Sign In</button>
+          <button type="button" id="authModeSignUp" class="flex-1 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">Create Account</button>
+        </div>
+
+        <div>
+          <label for="authEmail" class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+          <input id="authEmail" type="email" required autocomplete="email" placeholder="ops@company.com" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label for="authPassword" class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+          <input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="••••••••" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <p id="authMessage" class="hidden text-xs font-semibold px-3 py-2 rounded-lg"></p>
+
+        <button id="authSubmitBtn" type="submit" class="w-full py-2.5 text-sm font-bold rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- APP SHELL (Shown when signed in) -->
+  <div id="appShell" class="hidden">
+
+  <!-- TOP HEADER -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 leading-tight">Reconciliation Control Center</h1>
+          <p class="text-xs text-slate-500">Internal Ledger vs. External Partner Balances &bull; As of Dec 30, 2026</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="relative flex-1 sm:flex-initial min-w-[200px]">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+          </svg>
+          <input id="globalSearch" type="text" placeholder="Filter partner, type, currency..." class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition" />
+        </div>
+        <button id="btnOpenAddPartner" class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition whitespace-nowrap">+ Add Partner</button>
+        <button id="btnOpenAddVariance" class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition whitespace-nowrap">+ Add Variance</button>
+        <button id="btnExportCsv" class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition whitespace-nowrap flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1M7 10l5 5 5-5M12 15V3" />
+          </svg>
+          Export CSV
+        </button>
+        <button id="btnRefreshData" title="Reload latest data from Supabase" class="px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl border border-slate-200 bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition whitespace-nowrap">Refresh</button>
+        <div class="flex items-center gap-1.5 pl-1 border-l border-slate-200">
+          <span id="userEmailBadge" class="hidden md:inline-block max-w-[160px] truncate text-[11px] font-medium text-slate-500"></span>
+          <button id="btnSignOut" class="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 bg-slate-50 text-slate-600 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50 transition whitespace-nowrap">Sign Out</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- KPI CARDS -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Internal Balance</p>
+        <p id="kpiInternal" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">$0.00</p>
+        <p id="kpiPartnerCount" class="text-xs text-slate-500 mt-1">Across 0 active partners</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total External Balance</p>
+        <p id="kpiExternal" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">$0.00</p>
+        <p class="text-xs text-slate-500 mt-1">Partner statement total</p>
+      </div>
+      <div class="bg-rose-50/70 rounded-2xl border border-rose-200/80 p-4 shadow-sm">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-rose-600">Net Variance</p>
+        <p id="kpiVariance" class="text-xl sm:text-2xl font-extrabold text-rose-600 mt-1 tabular-nums">$0.00</p>
+        <p id="kpiOpenCount" class="text-xs text-rose-600/80 mt-1">0 open unmatched records</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Earliest Matched Until</p>
+        <p id="kpiMatchedUntil" class="text-xl sm:text-2xl font-extrabold text-indigo-600 mt-1">Dec 30, 2026</p>
+        <p class="text-xs text-slate-500 mt-1">Oldest corridor high-water mark</p>
+      </div>
+    </section>
+
+    <!-- MAIN TABBED CARD -->
+    <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+      <!-- TAB BAR -->
+      <div class="px-4 sm:px-5 pt-3 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-slate-50/50">
+        <div class="flex items-center gap-1 overflow-x-auto">
+          <button data-tab="summary" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 transition whitespace-nowrap">1. Executive Summary</button>
+          <button data-tab="exceptions" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 transition whitespace-nowrap flex items-center gap-1.5">
+            2. Unmatched Exceptions
+            <span id="tabExcBadge" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-rose-100 text-rose-700">0</span>
+          </button>
+          <button data-tab="history" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 transition whitespace-nowrap">3. Daily Balance History</button>
+        </div>
+        <p class="text-[11px] text-slate-500 pb-2 sm:pb-0">Click any variance amount to inspect details &amp; notes</p>
+      </div>
+
+      <!-- TAB 1: EXECUTIVE SUMMARY -->
+      <div id="tab-summary" class="tab-panel p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div class="flex flex-wrap gap-1.5" id="partnerTypeFilters">
+            <button data-ptype="ALL" class="ptype-pill px-3 py-1.5 text-xs font-semibold rounded-lg border transition">All Types</button>
+            <button data-ptype="Virtual Account" class="ptype-pill px-3 py-1.5 text-xs font-semibold rounded-lg border transition">Virtual Account</button>
+            <button data-ptype="Domestic CMS" class="ptype-pill px-3 py-1.5 text-xs font-semibold rounded-lg border transition">Domestic CMS</button>
+            <button data-ptype="Payout Network" class="ptype-pill px-3 py-1.5 text-xs font-semibold rounded-lg border transition">Payout Network</button>
+            <button data-ptype="FX Settlement" class="ptype-pill px-3 py-1.5 text-xs font-semibold rounded-lg border transition">FX Settlement</button>
+          </div>
+          <span id="summaryCountLabel" class="text-[11px] font-medium text-slate-500"></span>
+        </div>
+        <div id="excActiveFilterBanner" class="hidden flex items-center justify-between px-3 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-800">
+          <span id="excActiveFilterText"></span>
+          <button id="btnClearPartnerTypeFilter" class="font-bold text-indigo-700 hover:underline ml-3">Clear filter</button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
+                <th class="py-2.5 px-3 font-semibold">Partner</th>
+                <th class="py-2.5 px-3 font-semibold">Type</th>
+                <th class="py-2.5 px-3 font-semibold">Currency</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Internal Bal</th>
+                <th class="py-2.5 px-3 font-semibold text-right">External Bal</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Variance</th>
+                <th class="py-2.5 px-3 font-semibold">Matched Until</th>
+                <th class="py-2.5 px-3 font-semibold text-center">Open Items</th>
+                <th class="py-2.5 px-3 font-semibold text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody id="summaryTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 2: UNMATCHED EXCEPTIONS -->
+      <div id="tab-exceptions" class="tab-panel hidden p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div class="flex flex-wrap gap-1.5">
+            <button data-type="ALL" class="type-pill px-3 py-1.5 text-xs font-semibold rounded-lg border transition">All Types</button>
+            <button data-type="INTERNAL_ONLY" class="type-pill px-3 py-1.5 text-xs font-semibold rounded-lg border transition">Internal Only</button>
+            <button data-type="EXTERNAL_ONLY" class="type-pill px-3 py-1.5 text-xs font-semibold rounded-lg border transition">External Only</button>
+            <button data-type="AMOUNT_MISMATCH" class="type-pill px-3 py-1.5 text-xs font-semibold rounded-lg border transition">Amount Mismatch</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="excPartnerFilter" class="text-xs font-medium text-slate-600">Partner:</label>
+            <select id="excPartnerFilter" class="px-3 py-1.5 text-xs font-medium bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+            <button id="btnToolbarAddVariance" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition whitespace-nowrap">+ Add Variance</button>
+          </div>
+        </div>
+
+        <div id="excActiveFilterBanner" class="hidden flex items-center justify-between px-3 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-800">
+          <span id="excActiveFilterText"></span>
+          <button id="btnClearPartnerTypeFilter" class="font-bold text-indigo-700 hover:underline ml-3">Clear filter</button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
+                <th class="py-2.5 px-3 font-semibold">Partner</th>
+                <th class="py-2.5 px-3 font-semibold">Txn Date</th>
+                <th class="py-2.5 px-3 font-semibold">Ref / Control No</th>
+                <th class="py-2.5 px-3 font-semibold text-center">Exception Type</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Internal Amt</th>
+                <th class="py-2.5 px-3 font-semibold text-right">External Amt</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Diff</th>
+                <th class="py-2.5 px-3 font-semibold text-center">Aging</th>
+                <th class="py-2.5 px-3 font-semibold text-center">Status</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="exceptionsTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 3: DAILY BALANCE HISTORY -->
+      <div id="tab-history" class="tab-panel hidden p-4 sm:p-5 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">7-Day Cumulative Balance Comparison</h2>
+            <p class="text-xs text-slate-500">Shows the exact continuous date where Internal and External balances match.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="historyPartnerSelect" class="text-xs font-medium text-slate-600">Select Partner:</label>
+            <select id="historyPartnerSelect" class="px-3 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+          </div>
+        </div>
+
+        <div id="historyNoticeBanner" class="hidden px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 font-medium"></div>
+
+        <!-- SVG CHART -->
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-4">
+          <div class="flex items-center justify-end gap-4 text-[11px] font-semibold mb-2">
+            <span class="flex items-center gap-1.5 text-indigo-700"><span class="w-2.5 h-2.5 rounded-full bg-indigo-600 inline-block"></span>Internal Balance</span>
+            <span class="flex items-center gap-1.5 text-emerald-700"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>External Balance</span>
+          </div>
+          <div id="historyChartContainer" class="w-full overflow-x-auto"></div>
+        </div>
+
+        <!-- DAILY TABLE -->
+        <div id="excActiveFilterBanner" class="hidden flex items-center justify-between px-3 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-800">
+          <span id="excActiveFilterText"></span>
+          <button id="btnClearPartnerTypeFilter" class="font-bold text-indigo-700 hover:underline ml-3">Clear filter</button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
+                <th class="py-2.5 px-3 font-semibold">Date</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Daily Internal</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Daily External</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Running Internal</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Running External</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Daily Variance</th>
+                <th class="py-2.5 px-3 font-semibold text-center">Day Status</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+  </div> <!-- /#appShell -->
+
+  <!-- ADD PARTNER MODAL -->
+  <div id="addPartnerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden animate-fadeIn">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">Add New Partner</h3>
+          <p class="text-[11px] text-slate-500">Register a bank, corridor, or settlement partner with opening balances.</p>
+        </div>
+        <button data-close="addPartnerModal" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">&times;</button>
+      </div>
+      <form id="addPartnerForm" class="p-5 space-y-3.5 text-xs sm:text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label for="newPartnerName" class="block font-semibold text-slate-700 mb-1">Partner Name *</label>
+            <input id="newPartnerName" required type="text" placeholder="e.g. Woori Bank VA" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="newPartnerCurrency" class="block font-semibold text-slate-700 mb-1">Currency *</label>
+            <select id="newPartnerCurrency" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="USD">USD</option>
+              <option value="KRW">KRW</option>
+              <option value="EUR">EUR</option>
+              <option value="JPY">JPY</option>
+              <option value="SGD">SGD</option>
+              <option value="PHP">PHP</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="newPartnerType" class="block font-semibold text-slate-700 mb-1">Partner Type *</label>
+            <select id="newPartnerType" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="Virtual Account">Virtual Account</option>
+              <option value="Domestic CMS">Domestic CMS</option>
+              <option value="Payout Network">Payout Network</option>
+              <option value="FX Settlement">FX Settlement</option>
+            </select>
+          </div>
+          <div>
+            <label for="newPartnerCorridor" class="block font-semibold text-slate-700 mb-1">Corridor / Description</label>
+            <input id="newPartnerCorridor" type="text" placeholder="e.g. KR Domestic Settlement" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="newPartnerLedgerBal" class="block font-semibold text-slate-700 mb-1">Ledger (Internal) Balance *</label>
+            <input id="newPartnerLedgerBal" required type="number" step="0.01" value="0.00" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 tabular-nums" />
+          </div>
+          <div>
+            <label for="newPartnerStatementBal" class="block font-semibold text-slate-700 mb-1">Statement (External) Balance *</label>
+            <input id="newPartnerStatementBal" required type="number" step="0.01" value="0.00" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 tabular-nums" />
+          </div>
+        </div>
+        <div id="partnerVariancePreview" class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold flex items-center justify-between">
+          <span>Opening Variance (Ledger − Statement)</span>
+          <span class="tabular-nums">$0.00 (Matched)</span>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" data-close="addPartnerModal" class="px-4 py-2 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm">Save Partner</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADD VARIANCE MODAL -->
+  <div id="addVarianceModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden animate-fadeIn">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">Add Variance Detail</h3>
+          <p class="text-[11px] text-slate-500">Log an unmatched transaction or amount discrepancy.</p>
+        </div>
+        <button data-close="addVarianceModal" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">&times;</button>
+      </div>
+      <form id="addVarianceForm" class="p-5 space-y-3.5 text-xs sm:text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="varPartner" class="block font-semibold text-slate-700 mb-1">Partner *</label>
+            <select id="varPartner" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+          </div>
+          <div>
+            <label for="varDate" class="block font-semibold text-slate-700 mb-1">Transaction Date *</label>
+            <input id="varDate" required type="date" value="2026-12-30" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="varRefNo" class="block font-semibold text-slate-700 mb-1">Ref / Control No *</label>
+            <input id="varRefNo" required type="text" placeholder="e.g. SHB-20261230-99102" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="varType" class="block font-semibold text-slate-700 mb-1">Exception Type *</label>
+            <select id="varType" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="INTERNAL_ONLY">Internal Only</option>
+              <option value="EXTERNAL_ONLY">External Only</option>
+              <option value="AMOUNT_MISMATCH">Amount Mismatch</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="varInternalAmt" class="block font-semibold text-slate-700 mb-1">Internal Amount</label>
+            <input id="varInternalAmt" type="number" step="0.01" value="0.00" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 tabular-nums" />
+          </div>
+          <div>
+            <label for="varExternalAmt" class="block font-semibold text-slate-700 mb-1">External Amount</label>
+            <input id="varExternalAmt" type="number" step="0.01" value="0.00" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 tabular-nums" />
+          </div>
+        </div>
+        <div id="varDiffPreview" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold flex items-center justify-between">
+          <span>Calculated Variance (Internal − External)</span>
+          <span class="tabular-nums">$0.00</span>
+        </div>
+        <p id="varFormError" class="hidden text-xs font-semibold text-rose-600"></p>
+        <div>
+          <label for="varNotes" class="block font-semibold text-slate-700 mb-1">Investigation Notes</label>
+          <textarea id="varNotes" rows="2" placeholder="Describe cause or next action..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" data-close="addVarianceModal" class="px-4 py-2 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm">Save Variance</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- VARIANCE DETAILS POPUP MODAL -->
+  <div id="varianceDetailsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl overflow-hidden animate-fadeIn">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 id="detailsModalTitle" class="text-sm font-bold text-slate-900">Variance Details</h3>
+          <p id="detailsModalSubtitle" class="text-[11px] text-slate-500"></p>
+        </div>
+        <button data-close="varianceDetailsModal" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">&times;</button>
+      </div>
+      <div id="detailsModalBody" class="p-5 max-h-[75vh] overflow-y-auto space-y-4 text-xs sm:text-sm"></div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg"></div>
+
+  <script>
+    const SUPABASE_URL = 'https://ggxlknwqhgtiphsuwuiq.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_qybKJygXDiYbGzoUHH19xQ_Yv63hFCH';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+    const TODAY_STR = '2026-12-30';
+    const DATE_RANGE = [
+      '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27',
+      '2026-12-28', '2026-12-29', '2026-12-30'
+    ];
+
+    let PARTNERS = [];
+    let exceptions = [];
+    let authMode = 'signin';
+    let currentSession = null;
+
+    function setAuthMessage(msg, isError = true) {
+      const el = document.getElementById('authMessage');
+      if (!msg) {
+        el.classList.add('hidden');
+        return;
+      }
+      el.textContent = msg;
+      el.className = isError
+        ? 'text-xs font-semibold px-3 py-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-700'
+        : 'text-xs font-semibold px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700';
+      el.classList.remove('hidden');
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const btnIn = document.getElementById('authModeSignIn');
+      const btnUp = document.getElementById('authModeSignUp');
+      const submitBtn = document.getElementById('authSubmitBtn');
+      setAuthMessage('');
+      if (mode === 'signin') {
+        btnIn.className = 'flex-1 py-1.5 rounded-lg bg-white text-indigo-700 shadow-sm transition';
+        btnUp.className = 'flex-1 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+        submitBtn.textContent = 'Sign In';
+      } else {
+        btnUp.className = 'flex-1 py-1.5 rounded-lg bg-white text-indigo-700 shadow-sm transition';
+        btnIn.className = 'flex-1 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+        submitBtn.textContent = 'Create Account';
+      }
+    }
+
+    async function loadFromSupabase(showNotification = false) {
+      if (!currentSession) return;
+      const [partnersRes, dailyRes, excRes] = await Promise.all([
+        supabaseClient.from('partners').select('*').eq('is_active', true).order('created_at', { ascending: true }),
+        supabaseClient.from('daily_external_balances').select('partner_id, balance_date, daily_external_total'),
+        supabaseClient.from('reconciliation_exceptions').select('*').order('created_at', { ascending: false })
+      ]);
+
+      if (partnersRes.error || dailyRes.error || excRes.error) {
+        const err = partnersRes.error || dailyRes.error || excRes.error;
+        showToast(`Failed to load data: ${err.message}`);
+        return;
+      }
+
+      const dailyMap = {};
+      (dailyRes.data || []).forEach(row => {
+        if (!dailyMap[row.partner_id]) dailyMap[row.partner_id] = {};
+        dailyMap[row.partner_id][row.balance_date] = Number(row.daily_external_total) || 0;
+      });
+
+      PARTNERS = (partnersRes.data || []).map(p => ({
+        id: p.id,
+        name: p.name,
+        partnerType: p.partner_type,
+        corridor: p.corridor || '',
+        currency: (p.currency || 'USD').trim(),
+        externalBalance: Number(p.external_balance) || 0,
+        openingBalanceDec23: Number(p.opening_balance) || 0,
+        dailyExternalTotals: dailyMap[p.id] || {}
+      }));
+
+      exceptions = (excRes.data || []).map(e => ({
+        id: e.id,
+        partnerId: e.partner_id,
+        txnDate: e.txn_date,
+        refNo: e.ref_no,
+        type: e.exception_type,
+        internalAmount: Number(e.internal_amount) || 0,
+        externalAmount: Number(e.external_amount) || 0,
+        diff: Number(e.diff) || 0,
+        owner: e.owner || 'Recon Ops',
+        notes: e.notes || '',
+        status: e.status
+      }));
+
+      renderAll();
+      if (showNotification) showToast('Synced with Supabase.');
+    }
+
+    async function applySession(session) {
+      currentSession = session;
+      const authScreen = document.getElementById('authScreen');
+      const appShell = document.getElementById('appShell');
+      const emailBadge = document.getElementById('userEmailBadge');
+
+      if (session && session.user) {
+        authScreen.classList.add('hidden');
+        appShell.classList.remove('hidden');
+        emailBadge.textContent = session.user.email || '';
+        await loadFromSupabase(false);
+        switchTab(activeTab);
+      } else {
+        appShell.classList.add('hidden');
+        authScreen.classList.remove('hidden');
+        emailBadge.textContent = '';
+        PARTNERS = [];
+        exceptions = [];
+      }
+    }
+
+    let activeTab = 'summary';
+    let searchQuery = '';
+    let partnerTypeFilter = 'ALL';
+    let excTypeFilter = 'ALL';
+    let excPartnerFilter = 'ALL';
+    let historyPartnerId = 'SHB';
+    let toastTimer = null;
+
+    const CURRENCY_CONFIG = {
+      USD: { symbol: '$', decimals: 2 },
+      KRW: { symbol: '₩', decimals: 0 },
+      EUR: { symbol: '€', decimals: 2 },
+      JPY: { symbol: '¥', decimals: 0 },
+      SGD: { symbol: 'S$', decimals: 2 },
+      PHP: { symbol: '₱', decimals: 2 }
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatMoney(num, signed = false, currency = 'USD') {
+      const val = Number(num) || 0;
+      const cfg = CURRENCY_CONFIG[currency] || { symbol: `${currency} `, decimals: 2 };
+      const absStr = Math.abs(val).toLocaleString('en-US', {
+        minimumFractionDigits: cfg.decimals,
+        maximumFractionDigits: cfg.decimals
+      });
+      if (signed) {
+        if (Math.abs(val) < 0.005) return `${cfg.symbol}${(0).toFixed(cfg.decimals)}`;
+        return val > 0 ? `+${cfg.symbol}${absStr}` : `-${cfg.symbol}${absStr}`;
+      }
+      return val < 0 ? `-${cfg.symbol}${absStr}` : `${cfg.symbol}${absStr}`;
+    }
+
+    function formatDateShort(isoDate) {
+      if (!isoDate) return '-';
+      const [y, m, d] = isoDate.split('-');
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      return `${months[parseInt(m, 10) - 1]} ${parseInt(d, 10)}, ${y}`;
+    }
+
+    function getAgingDays(isoDate) {
+      const today = new Date(TODAY_STR + 'T00:00:00Z');
+      const txn = new Date(isoDate + 'T00:00:00Z');
+      return Math.max(0, Math.round((today - txn) / (1000 * 60 * 60 * 24)));
+    }
+
+    function getPreviousDateStr(isoDate) {
+      const dt = new Date(isoDate + 'T00:00:00Z');
+      dt.setUTCDate(dt.getUTCDate() - 1);
+      return dt.toISOString().slice(0, 10);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+        toastTimer = null;
+      }, 2600);
+    }
+
+    function getPartnerSummary(partner) {
+      const openList = exceptions.filter(e => e.partnerId === partner.id && e.status === 'OPEN');
+      const variance = openList.reduce((acc, e) => acc + e.diff, 0);
+      const internalBalance = partner.externalBalance + variance;
+      let matchedUntil = TODAY_STR;
+      if (openList.length > 0) {
+        const oldest = openList.map(e => e.txnDate).sort()[0];
+        matchedUntil = getPreviousDateStr(oldest);
+      }
+      return {
+        internalBalance,
+        externalBalance: partner.externalBalance,
+        variance,
+        openCount: openList.length,
+        matchedUntil,
+        isMatched: openList.length === 0 && Math.abs(variance) < 0.01
+      };
+    }
+
+    function populatePartnerDropdowns() {
+      const excSelect = document.getElementById('excPartnerFilter');
+      const histSelect = document.getElementById('historyPartnerSelect');
+      const varSelect = document.getElementById('varPartner');
+
+      excSelect.innerHTML = `<option value="ALL">All Partners</option>` +
+        PARTNERS.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join('');
+      if (excPartnerFilter !== 'ALL' && !PARTNERS.some(p => p.id === excPartnerFilter)) {
+        excPartnerFilter = 'ALL';
+      }
+      excSelect.value = excPartnerFilter;
+
+      histSelect.innerHTML = PARTNERS.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join('');
+      if (!PARTNERS.some(p => p.id === historyPartnerId) && PARTNERS.length > 0) {
+        historyPartnerId = PARTNERS[0].id;
+      }
+      histSelect.value = historyPartnerId;
+
+      varSelect.innerHTML = PARTNERS.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (${escapeHtml(p.currency)})</option>`).join('');
+    }
+
+    function renderKpiCurrencyValue(el, totalsByCurrency, signed = false) {
+      const entries = Object.entries(totalsByCurrency);
+      if (entries.length === 0) {
+        el.textContent = formatMoney(0, signed, 'USD');
+        return;
+      }
+      if (entries.length === 1) {
+        const [cur, val] = entries[0];
+        el.textContent = formatMoney(val, signed, cur);
+        return;
+      }
+      el.innerHTML = entries
+        .map(([cur, val]) => `<div class="text-sm sm:text-base leading-snug"><span class="text-[11px] font-semibold opacity-70 mr-1">${escapeHtml(cur)}</span>${escapeHtml(formatMoney(val, signed, cur))}</div>`)
+        .join('');
+    }
+
+    function renderKPIs() {
+      const intByCur = {};
+      const extByCur = {};
+      const varByCur = {};
+      let totalOpen = 0;
+      let earliest = TODAY_STR;
+      PARTNERS.forEach(p => {
+        const s = getPartnerSummary(p);
+        const cur = p.currency || 'USD';
+        intByCur[cur] = (intByCur[cur] || 0) + s.internalBalance;
+        extByCur[cur] = (extByCur[cur] || 0) + s.externalBalance;
+        varByCur[cur] = (varByCur[cur] || 0) + s.variance;
+        totalOpen += s.openCount;
+        if (s.matchedUntil < earliest) earliest = s.matchedUntil;
+      });
+      renderKpiCurrencyValue(document.getElementById('kpiInternal'), intByCur, false);
+      renderKpiCurrencyValue(document.getElementById('kpiExternal'), extByCur, false);
+      renderKpiCurrencyValue(document.getElementById('kpiVariance'), varByCur, true);
+      document.getElementById('kpiPartnerCount').textContent = `Across ${PARTNERS.length} active partners`;
+      document.getElementById('kpiOpenCount').textContent = `${totalOpen} open unmatched records`;
+      document.getElementById('kpiMatchedUntil').textContent = formatDateShort(earliest);
+      document.getElementById('tabExcBadge').textContent = totalOpen;
+    }
+
+    function renderSummaryTable() {
+      const tbody = document.getElementById('summaryTableBody');
+      const q = searchQuery.toLowerCase();
+      const filtered = PARTNERS.filter(p => {
+        if (partnerTypeFilter !== 'ALL' && p.partnerType !== partnerTypeFilter) return false;
+        return (
+          p.name.toLowerCase().includes(q) ||
+          p.currency.toLowerCase().includes(q) ||
+          p.corridor.toLowerCase().includes(q) ||
+          (p.partnerType && p.partnerType.toLowerCase().includes(q))
+        );
+      });
+
+      const countLabel = document.getElementById('summaryCountLabel');
+      if (countLabel) {
+        countLabel.textContent = `Showing ${filtered.length} of ${PARTNERS.length} partners`;
+      }
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" class="py-8 text-center text-slate-400">No partners match your filter.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(p => {
+        const s = getPartnerSummary(p);
+        const varColor = Math.abs(s.variance) < 0.01 ? 'text-emerald-600' : 'text-rose-600 underline decoration-dotted cursor-pointer';
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-3">
+              <button onclick="excPartnerFilter='${escapeHtml(p.id)}'; document.getElementById('excPartnerFilter').value='${escapeHtml(p.id)}'; switchTab('exceptions');" class="text-left group">
+                <div class="font-bold text-slate-900 group-hover:text-indigo-600 transition">${escapeHtml(p.name)}</div>
+                <div class="text-[11px] text-slate-500">${escapeHtml(p.corridor)}</div>
+              </button>
+            </td>
+            <td class="py-3 px-3">
+              <span class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 whitespace-nowrap">${escapeHtml(p.partnerType || 'Other')}</span>
+            </td>
+            <td class="py-3 px-3 font-medium text-slate-600">${escapeHtml(p.currency)}</td>
+            <td class="py-3 px-3 text-right font-semibold tabular-nums text-slate-800">${escapeHtml(formatMoney(s.internalBalance, false, p.currency))}</td>
+            <td class="py-3 px-3 text-right font-semibold tabular-nums text-slate-800">${escapeHtml(formatMoney(s.externalBalance, false, p.currency))}</td>
+            <td class="py-3 px-3 text-right">
+              <button onclick="openVarianceDetailsForPartner('${escapeHtml(p.id)}')" class="font-bold tabular-nums ${varColor}">${escapeHtml(formatMoney(s.variance, true, p.currency))}</button>
+            </td>
+            <td class="py-3 px-3 font-medium text-slate-700 whitespace-nowrap">${escapeHtml(formatDateShort(s.matchedUntil))}</td>
+            <td class="py-3 px-3 text-center">
+              <span class="px-2 py-0.5 text-xs font-bold rounded-full ${s.openCount === 0 ? 'bg-slate-100 text-slate-500' : 'bg-rose-100 text-rose-700'}">${s.openCount}</span>
+            </td>
+            <td class="py-3 px-3 text-center">
+              ${s.isMatched
+                ? '<span class="px-2.5 py-1 text-[10px] font-bold rounded-full bg-emerald-100 text-emerald-700">MATCHED</span>'
+                : '<span class="px-2.5 py-1 text-[10px] font-bold rounded-full bg-amber-100 text-amber-800">ACTION REQ</span>'}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function getTypeBadge(type) {
+      if (type === 'INTERNAL_ONLY') return '<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-sky-50 text-sky-700 border border-sky-200 whitespace-nowrap">INTERNAL ONLY</span>';
+      if (type === 'EXTERNAL_ONLY') return '<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-purple-50 text-purple-700 border border-purple-200 whitespace-nowrap">EXTERNAL ONLY</span>';
+      return '<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">AMOUNT MISMATCH</span>';
+    }
+
+    function renderExceptionsTable() {
+      const tbody = document.getElementById('exceptionsTableBody');
+      const filterBanner = document.getElementById('excActiveFilterBanner');
+      const filterText = document.getElementById('excActiveFilterText');
+      if (partnerTypeFilter !== 'ALL') {
+        filterText.textContent = `Filtered by Partner Type: ${partnerTypeFilter} (from Executive Summary)`;
+        filterBanner.classList.remove('hidden');
+      } else {
+        filterBanner.classList.add('hidden');
+      }
+
+      const q = searchQuery.toLowerCase();
+      const filtered = exceptions.filter(e => {
+        if (e.status !== 'OPEN') return false;
+        if (excTypeFilter !== 'ALL' && e.type !== excTypeFilter) return false;
+        if (excPartnerFilter !== 'ALL' && e.partnerId !== excPartnerFilter) return false;
+        const p = PARTNERS.find(x => x.id === e.partnerId);
+        if (partnerTypeFilter !== 'ALL' && (!p || p.partnerType !== partnerTypeFilter)) return false;
+        if (q && !(e.refNo.toLowerCase().includes(q) || (p && (p.name.toLowerCase().includes(q) || p.currency.toLowerCase().includes(q) || (p.partnerType && p.partnerType.toLowerCase().includes(q)))))) {
+          return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="10" class="py-8 text-center text-slate-400">All clear! No open unmatched exceptions for the current filter.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(e => {
+        const p = PARTNERS.find(x => x.id === e.partnerId);
+        const cur = p ? p.currency : 'USD';
+        const aging = getAgingDays(e.txnDate);
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-3 font-semibold text-slate-900 whitespace-nowrap">${escapeHtml(p ? p.name : e.partnerId)}</td>
+            <td class="py-3 px-3 text-slate-600 whitespace-nowrap">${escapeHtml(formatDateShort(e.txnDate))}</td>
+            <td class="py-3 px-3">
+              <button onclick="openVarianceDetailsForException('${escapeHtml(e.id)}')" class="font-mono text-xs text-indigo-600 hover:underline">${escapeHtml(e.refNo)}</button>
+            </td>
+            <td class="py-3 px-3 text-center">${getTypeBadge(e.type)}</td>
+            <td class="py-3 px-3 text-right tabular-nums text-slate-700">${escapeHtml(formatMoney(e.internalAmount, false, cur))}</td>
+            <td class="py-3 px-3 text-right tabular-nums text-slate-700">${escapeHtml(formatMoney(e.externalAmount, false, cur))}</td>
+            <td class="py-3 px-3 text-right">
+              <button onclick="openVarianceDetailsForException('${escapeHtml(e.id)}')" class="font-bold tabular-nums text-rose-600 underline decoration-dotted cursor-pointer">${escapeHtml(formatMoney(e.diff, true, cur))}</button>
+            </td>
+            <td class="py-3 px-3 text-center text-xs font-medium text-slate-600">${aging}d</td>
+            <td class="py-3 px-3 text-center">
+              <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-50 text-amber-700 border border-amber-200">OPEN</span>
+            </td>
+            <td class="py-3 px-3 text-right whitespace-nowrap">
+              <button onclick="resolveException('${escapeHtml(e.id)}')" class="px-2.5 py-1.5 text-[11px] font-bold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition shadow-sm">Mark Resolved</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderHistoryView() {
+      const p = PARTNERS.find(x => x.id === historyPartnerId);
+      if (!p) return;
+      const cur = p.currency || 'USD';
+
+      const partnerOpen = exceptions.filter(e => e.partnerId === p.id && e.status === 'OPEN');
+      const priorOpen = partnerOpen.filter(e => e.txnDate < DATE_RANGE[0]);
+      const priorVar = priorOpen.reduce((s, e) => s + e.diff, 0);
+      const extraFutureDates = [...new Set(partnerOpen.filter(e => e.txnDate > DATE_RANGE[DATE_RANGE.length - 1]).map(e => e.txnDate))].sort();
+      const allDates = [...DATE_RANGE, ...extraFutureDates];
+
+      const noticeEl = document.getElementById('historyNoticeBanner');
+      if (priorOpen.length > 0) {
+        noticeEl.textContent = `Opening Internal Balance includes ${priorOpen.length} open exception(s) dated before ${formatDateShort(DATE_RANGE[0])} (${formatMoney(priorVar, true, cur)}).`;
+        noticeEl.classList.remove('hidden');
+      } else {
+        noticeEl.classList.add('hidden');
+      }
+
+      let runExt = p.openingBalanceDec23 || 0;
+      let runInt = (p.openingBalanceDec23 || 0) + priorVar;
+      const rows = allDates.map(d => {
+        const dailyExt = (p.dailyExternalTotals && p.dailyExternalTotals[d]) || 0;
+        const openOnDate = partnerOpen.filter(e => e.txnDate === d);
+        const dailyVar = openOnDate.reduce((s, e) => s + e.diff, 0);
+        const dailyInt = dailyExt + dailyVar;
+        runExt += dailyExt;
+        runInt += dailyInt;
+        return { date: d, dailyInt, dailyExt, runInt, runExt, dailyVar, openCount: openOnDate.length };
+      });
+
+      const tbody = document.getElementById('historyTableBody');
+      tbody.innerHTML = rows.map(r => {
+        const closed = r.openCount === 0 && Math.abs(r.dailyVar) < 0.01;
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-2.5 px-3 font-semibold text-slate-800 whitespace-nowrap">${escapeHtml(formatDateShort(r.date))}</td>
+            <td class="py-2.5 px-3 text-right tabular-nums text-slate-700">${escapeHtml(formatMoney(r.dailyInt, false, cur))}</td>
+            <td class="py-2.5 px-3 text-right tabular-nums text-slate-700">${escapeHtml(formatMoney(r.dailyExt, false, cur))}</td>
+            <td class="py-2.5 px-3 text-right font-semibold tabular-nums text-indigo-700">${escapeHtml(formatMoney(r.runInt, false, cur))}</td>
+            <td class="py-2.5 px-3 text-right font-semibold tabular-nums text-emerald-700">${escapeHtml(formatMoney(r.runExt, false, cur))}</td>
+            <td class="py-2.5 px-3 text-right">
+              <button onclick="openVarianceDetailsForPartnerDate('${escapeHtml(p.id)}','${escapeHtml(r.date)}')" class="font-bold tabular-nums ${closed ? 'text-emerald-600' : 'text-rose-600 underline decoration-dotted cursor-pointer'}">${escapeHtml(formatMoney(r.dailyVar, true, cur))}</button>
+            </td>
+            <td class="py-2.5 px-3 text-center">
+              ${closed
+                ? '<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-100 text-emerald-700">CLOSED</span>'
+                : `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-rose-100 text-rose-700">OPEN (${r.openCount})</span>`}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Simple SVG chart
+      const chartContainer = document.getElementById('historyChartContainer');
+      const W = 720, H = 200, PAD = 42;
+      const vals = rows.flatMap(r => [r.runInt, r.runExt]);
+      const rawMin = Math.min(...vals);
+      const rawMax = Math.max(...vals);
+      const range = rawMax - rawMin;
+      const yPad = range > 0 ? range * 0.12 : Math.max(Math.abs(rawMax) * 0.1, 100);
+      const minV = rawMin - yPad;
+      const maxV = rawMax + yPad;
+      const span = Math.max(1, maxV - minV);
+
+      const getX = i => PAD + (i * (W - PAD * 2)) / Math.max(1, rows.length - 1);
+      const getY = v => H - 30 - ((v - minV) * (H - 50)) / span;
+
+      const intPts = rows.map((r, i) => `${getX(i)},${getY(r.runInt)}`).join(' ');
+      const extPts = rows.map((r, i) => `${getX(i)},${getY(r.runExt)}`).join(' ');
+
+      chartContainer.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto min-w-[520px]">
+          <line x1="${PAD}" y1="${H - 30}" x2="${W - PAD}" y2="${H - 30}" stroke="#cbd5e1" stroke-width="1" />
+          <polyline fill="none" stroke="#10b981" stroke-width="2.5" points="${extPts}" />
+          <polyline fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-dasharray="5,4" points="${intPts}" />
+          ${rows.map((r, i) => `
+            <circle cx="${getX(i)}" cy="${getY(r.runExt)}" r="4" fill="#10b981" />
+            <circle cx="${getX(i)}" cy="${getY(r.runInt)}" r="3.5" fill="#4f46e5" />
+            <text x="${getX(i)}" y="${H - 12}" text-anchor="middle" font-size="10" fill="#64748b" font-weight="600">${r.date.slice(5)}</text>
+          `).join('')}
+        </svg>
+      `;
+    }
+
+    function updateTypePills() {
+      document.querySelectorAll('.type-pill').forEach(pill => {
+        const isActive = pill.dataset.type === excTypeFilter;
+        pill.className = isActive
+          ? 'type-pill px-3 py-1.5 text-xs font-semibold rounded-lg border border-indigo-600 bg-indigo-600 text-white transition'
+          : 'type-pill px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-600 hover:bg-slate-50 transition';
+      });
+      document.querySelectorAll('.ptype-pill').forEach(pill => {
+        const isActive = pill.dataset.ptype === partnerTypeFilter;
+        pill.className = isActive
+          ? 'ptype-pill px-3 py-1.5 text-xs font-semibold rounded-lg border border-indigo-600 bg-indigo-600 text-white transition'
+          : 'ptype-pill px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-600 hover:bg-slate-50 transition';
+      });
+    }
+
+    function switchTab(tabName) {
+      activeTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.className = isActive
+          ? 'tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-indigo-600 text-indigo-700 bg-white transition whitespace-nowrap flex items-center gap-1.5'
+          : 'tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition whitespace-nowrap flex items-center gap-1.5';
+      });
+      renderAll();
+    }
+
+    function renderAll() {
+      populatePartnerDropdowns();
+      updateTypePills();
+      renderKPIs();
+      renderSummaryTable();
+      renderExceptionsTable();
+      renderHistoryView();
+    }
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function openAddPartnerModal() {
+      document.getElementById('newPartnerName').value = '';
+      document.getElementById('newPartnerCurrency').value = 'USD';
+      document.getElementById('newPartnerType').value = 'Virtual Account';
+      document.getElementById('newPartnerCorridor').value = '';
+      document.getElementById('newPartnerLedgerBal').value = '0.00';
+      document.getElementById('newPartnerStatementBal').value = '0.00';
+      updatePartnerVariancePreview();
+      openModal('addPartnerModal');
+    }
+
+    function updatePartnerVariancePreview() {
+      const l = parseFloat(document.getElementById('newPartnerLedgerBal').value) || 0;
+      const s = parseFloat(document.getElementById('newPartnerStatementBal').value) || 0;
+      const cur = document.getElementById('newPartnerCurrency').value || 'USD';
+      const diff = l - s;
+      const box = document.getElementById('partnerVariancePreview');
+      if (Math.abs(diff) < 0.01) {
+        box.className = 'p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold flex items-center justify-between';
+        box.innerHTML = `<span>Opening Variance (Ledger − Statement)</span><span class="tabular-nums">${escapeHtml(formatMoney(0, false, cur))} (Matched)</span>`;
+      } else {
+        box.className = 'p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center justify-between';
+        box.innerHTML = `<span>Opening Variance (auto-creates exception)</span><span class="tabular-nums">${escapeHtml(formatMoney(diff, true, cur))}</span>`;
+      }
+    }
+
+    function syncVarianceAmountInputs() {
+      const type = document.getElementById('varType').value;
+      const intEl = document.getElementById('varInternalAmt');
+      const extEl = document.getElementById('varExternalAmt');
+
+      if (type === 'INTERNAL_ONLY') {
+        intEl.disabled = false;
+        intEl.classList.remove('bg-slate-100', 'text-slate-400', 'cursor-not-allowed');
+        extEl.value = '0.00';
+        extEl.disabled = true;
+        extEl.classList.add('bg-slate-100', 'text-slate-400', 'cursor-not-allowed');
+      } else if (type === 'EXTERNAL_ONLY') {
+        extEl.disabled = false;
+        extEl.classList.remove('bg-slate-100', 'text-slate-400', 'cursor-not-allowed');
+        intEl.value = '0.00';
+        intEl.disabled = true;
+        intEl.classList.add('bg-slate-100', 'text-slate-400', 'cursor-not-allowed');
+      } else {
+        intEl.disabled = false;
+        extEl.disabled = false;
+        intEl.classList.remove('bg-slate-100', 'text-slate-400', 'cursor-not-allowed');
+        extEl.classList.remove('bg-slate-100', 'text-slate-400', 'cursor-not-allowed');
+      }
+      updateVarianceDiffPreview();
+    }
+
+    function openAddVarianceModal(presetPartnerId = null, presetDate = TODAY_STR) {
+      populatePartnerDropdowns();
+      if (presetPartnerId) document.getElementById('varPartner').value = presetPartnerId;
+      document.getElementById('varDate').value = presetDate;
+      document.getElementById('varRefNo').value = '';
+      document.getElementById('varType').value = 'INTERNAL_ONLY';
+      document.getElementById('varInternalAmt').value = '0.00';
+      document.getElementById('varExternalAmt').value = '0.00';
+      document.getElementById('varNotes').value = '';
+      document.getElementById('varFormError').classList.add('hidden');
+      syncVarianceAmountInputs();
+      openModal('addVarianceModal');
+    }
+
+    function updateVarianceDiffPreview() {
+      const partnerId = document.getElementById('varPartner').value;
+      const p = PARTNERS.find(x => x.id === partnerId);
+      const cur = p ? p.currency : 'USD';
+      const intA = parseFloat(document.getElementById('varInternalAmt').value) || 0;
+      const extA = parseFloat(document.getElementById('varExternalAmt').value) || 0;
+      const diff = intA - extA;
+      document.getElementById('varFormError').classList.add('hidden');
+      document.getElementById('varDiffPreview').innerHTML =
+        `<span>Calculated Variance (Internal − External)</span><span class="tabular-nums font-bold ${Math.abs(diff) < 0.01 ? 'text-emerald-600' : 'text-rose-600'}">${escapeHtml(formatMoney(diff, true, cur))}</span>`;
+    }
+
+    function openVarianceDetailsForPartner(partnerId) {
+      const p = PARTNERS.find(x => x.id === partnerId);
+      if (!p) return;
+      const cur = p.currency || 'USD';
+      const s = getPartnerSummary(p);
+      const list = exceptions.filter(e => e.partnerId === partnerId && e.status === 'OPEN');
+      document.getElementById('detailsModalTitle').textContent = `${p.name} — Variance Breakdown`;
+      document.getElementById('detailsModalSubtitle').textContent = `${p.partnerType || ''} • ${cur} • Net Variance: ${formatMoney(s.variance, true, cur)}`;
+      const body = document.getElementById('detailsModalBody');
+      if (list.length === 0) {
+        body.innerHTML = `<div class="p-6 text-center text-emerald-700 bg-emerald-50 rounded-xl border border-emerald-200 font-semibold">No open variances for ${escapeHtml(p.name)}. Fully matched through ${escapeHtml(formatDateShort(s.matchedUntil))}.</div>`;
+      } else {
+        body.innerHTML = `
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-500">
+                <tr><th class="p-2.5">Date</th><th class="p-2.5">Ref No</th><th class="p-2.5">Type</th><th class="p-2.5 text-right">Diff</th><th class="p-2.5 text-right">Action</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${list.map(e => `
+                  <tr>
+                    <td class="p-2.5">${escapeHtml(formatDateShort(e.txnDate))}</td>
+                    <td class="p-2.5 font-mono text-indigo-600">${escapeHtml(e.refNo)}</td>
+                    <td class="p-2.5">${getTypeBadge(e.type)}</td>
+                    <td class="p-2.5 text-right font-bold text-rose-600 tabular-nums">${escapeHtml(formatMoney(e.diff, true, cur))}</td>
+                    <td class="p-2.5 text-right"><button onclick="openVarianceDetailsForException('${escapeHtml(e.id)}')" class="text-indigo-600 font-semibold hover:underline">Inspect</button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div class="flex justify-end">
+            <button onclick="closeModal('varianceDetailsModal'); openAddVarianceModal('${escapeHtml(p.id)}');" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">+ Add Variance Detail</button>
+          </div>
+        `;
+      }
+      openModal('varianceDetailsModal');
+    }
+
+    function openVarianceDetailsForPartnerDate(partnerId, dateStr) {
+      const p = PARTNERS.find(x => x.id === partnerId);
+      if (!p) return;
+      const cur = p.currency || 'USD';
+      const list = exceptions.filter(e => e.partnerId === partnerId && e.txnDate === dateStr && e.status === 'OPEN');
+      document.getElementById('detailsModalTitle').textContent = `${p.name} — ${formatDateShort(dateStr)}`;
+      document.getElementById('detailsModalSubtitle').textContent = `${list.length} open variance record(s) on this date`;
+      const body = document.getElementById('detailsModalBody');
+      if (list.length === 0) {
+        body.innerHTML = `<div class="p-6 text-center text-emerald-700 bg-emerald-50 rounded-xl border border-emerald-200 font-semibold">Balanced on ${escapeHtml(formatDateShort(dateStr))} with ${escapeHtml(formatMoney(0, false, cur))} variance.</div>`;
+      } else {
+        body.innerHTML = list.map(e => `
+          <div class="p-3.5 rounded-xl border border-slate-200 flex items-center justify-between gap-3">
+            <div>
+              <div class="font-mono text-xs font-bold text-slate-800">${escapeHtml(e.refNo)}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(e.notes || 'No notes recorded yet.')}</div>
+            </div>
+            <div class="text-right">
+              <div class="font-bold text-rose-600 tabular-nums">${escapeHtml(formatMoney(e.diff, true, cur))}</div>
+              <button onclick="openVarianceDetailsForException('${escapeHtml(e.id)}')" class="text-[11px] font-semibold text-indigo-600 hover:underline mt-0.5">Edit / Resolve</button>
+            </div>
+          </div>
+        `).join('');
+      }
+      openModal('varianceDetailsModal');
+    }
+
+    function openVarianceDetailsForException(excId) {
+      const e = exceptions.find(x => x.id === excId);
+      if (!e) return;
+      const p = PARTNERS.find(x => x.id === e.partnerId);
+      const cur = p ? p.currency : 'USD';
+      document.getElementById('detailsModalTitle').textContent = `Exception ${e.refNo}`;
+      document.getElementById('detailsModalSubtitle').textContent = `${p ? p.name : e.partnerId} • ${formatDateShort(e.txnDate)}`;
+      document.getElementById('detailsModalBody').innerHTML = `
+        <div class="grid grid-cols-3 gap-3">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-[10px] font-bold uppercase text-slate-500">Internal Amt</div>
+            <div class="text-sm font-bold text-slate-900 tabular-nums mt-0.5">${escapeHtml(formatMoney(e.internalAmount, false, cur))}</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-[10px] font-bold uppercase text-slate-500">External Amt</div>
+            <div class="text-sm font-bold text-slate-900 tabular-nums mt-0.5">${escapeHtml(formatMoney(e.externalAmount, false, cur))}</div>
+          </div>
+          <div class="p-3 rounded-xl bg-rose-50 border border-rose-200">
+            <div class="text-[10px] font-bold uppercase text-rose-600">Variance</div>
+            <div class="text-sm font-extrabold text-rose-600 tabular-nums mt-0.5">${escapeHtml(formatMoney(e.diff, true, cur))}</div>
+          </div>
+        </div>
+        <div>
+          <label for="editExcNotes" class="block text-xs font-semibold text-slate-700 mb-1">Investigation Notes</label>
+          <textarea id="editExcNotes" rows="3" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+          <button onclick="saveExceptionNotes('${escapeHtml(e.id)}')" class="px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50">Save Notes</button>
+          <button onclick="resolveException('${escapeHtml(e.id)}'); closeModal('varianceDetailsModal');" class="px-4 py-2 text-xs font-bold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm">Mark Resolved</button>
+        </div>
+      `;
+      document.getElementById('editExcNotes').value = e.notes || '';
+      openModal('varianceDetailsModal');
+    }
+
+    async function saveExceptionNotes(excId) {
+      const e = exceptions.find(x => x.id === excId);
+      if (!e) return;
+      const notes = document.getElementById('editExcNotes').value.trim();
+      const { error } = await supabaseClient
+        .from('reconciliation_exceptions')
+        .update({ notes })
+        .eq('id', excId);
+      if (error) {
+        showToast(`Failed to save notes: ${error.message}`);
+        return;
+      }
+      e.notes = notes;
+      showToast('Investigation notes saved.');
+    }
+
+    async function resolveException(excId) {
+      const e = exceptions.find(x => x.id === excId);
+      if (!e) return;
+      const { error } = await supabaseClient
+        .from('reconciliation_exceptions')
+        .update({ status: 'RESOLVED' })
+        .eq('id', excId);
+      if (error) {
+        showToast(`Failed to resolve: ${error.message}`);
+        return;
+      }
+      await loadFromSupabase(false);
+      showToast(`Resolved ${e.refNo}. Balances updated.`);
+    }
+
+    function exportToCsv() {
+      const headers = ['Partner', 'Type', 'Currency', 'Internal Balance', 'External Balance', 'Variance', 'Matched Until', 'Open Items'];
+      const rows = PARTNERS.map(p => {
+        const s = getPartnerSummary(p);
+        return [p.name, p.partnerType || '', p.currency, s.internalBalance.toFixed(2), s.externalBalance.toFixed(2), s.variance.toFixed(2), s.matchedUntil, s.openCount];
+      });
+      const csv = [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `reconciliation_summary_${TODAY_STR}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV summary exported.');
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Auth controls
+      document.getElementById('authModeSignIn').addEventListener('click', () => setAuthMode('signin'));
+      document.getElementById('authModeSignUp').addEventListener('click', () => setAuthMode('signup'));
+      document.getElementById('authForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const email = document.getElementById('authEmail').value.trim();
+        const password = document.getElementById('authPassword').value;
+        const submitBtn = document.getElementById('authSubmitBtn');
+        submitBtn.disabled = true;
+        setAuthMessage('');
+
+        try {
+          if (authMode === 'signin') {
+            const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+            if (error) {
+              setAuthMessage(error.message, true);
+            } else {
+              await applySession(data.session);
+            }
+          } else {
+            const { data, error } = await supabaseClient.auth.signUp({ email, password });
+            if (error) {
+              setAuthMessage(error.message, true);
+            } else if (data.session) {
+              await applySession(data.session);
+            } else {
+              setAuthMessage('Account created! Check your email to confirm your address, then sign in.', false);
+              setAuthMode('signin');
+            }
+          }
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+
+      document.getElementById('btnSignOut').addEventListener('click', async () => {
+        await supabaseClient.auth.signOut();
+        await applySession(null);
+      });
+
+      document.getElementById('btnRefreshData').addEventListener('click', () => loadFromSupabase(true));
+
+      // Tab buttons
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Global search
+      document.getElementById('globalSearch').addEventListener('input', e => {
+        searchQuery = e.target.value;
+        renderAll();
+      });
+
+      // Exception type filter pills
+      document.querySelectorAll('.type-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          excTypeFilter = pill.dataset.type;
+          renderAll();
+        });
+      });
+
+      // Partner type filter pills
+      document.querySelectorAll('.ptype-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          partnerTypeFilter = pill.dataset.ptype;
+          renderAll();
+        });
+      });
+
+      // Clear partner type filter from Tab 2 banner
+      document.getElementById('btnClearPartnerTypeFilter').addEventListener('click', () => {
+        partnerTypeFilter = 'ALL';
+        renderAll();
+      });
+
+      // Dropdowns
+      document.getElementById('excPartnerFilter').addEventListener('change', e => {
+        excPartnerFilter = e.target.value;
+        renderExceptionsTable();
+      });
+      document.getElementById('historyPartnerSelect').addEventListener('change', e => {
+        historyPartnerId = e.target.value;
+        renderHistoryView();
+      });
+
+      // Buttons
+      document.getElementById('btnOpenAddPartner').addEventListener('click', openAddPartnerModal);
+      document.getElementById('btnOpenAddVariance').addEventListener('click', () => openAddVarianceModal());
+      document.getElementById('btnToolbarAddVariance').addEventListener('click', () => openAddVarianceModal(excPartnerFilter !== 'ALL' ? excPartnerFilter : null));
+      document.getElementById('btnExportCsv').addEventListener('click', exportToCsv);
+
+      // Modal close buttons, backdrop clicks, and Escape key
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.close));
+      });
+      ['addPartnerModal', 'addVarianceModal', 'varianceDetailsModal'].forEach(modalId => {
+        const modalEl = document.getElementById(modalId);
+        modalEl.addEventListener('click', e => {
+          if (e.target === modalEl) closeModal(modalId);
+        });
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          ['addPartnerModal', 'addVarianceModal', 'varianceDetailsModal'].forEach(closeModal);
+        }
+      });
+
+      // Live variance previews & type-amount sync
+      document.getElementById('newPartnerLedgerBal').addEventListener('input', updatePartnerVariancePreview);
+      document.getElementById('newPartnerStatementBal').addEventListener('input', updatePartnerVariancePreview);
+      document.getElementById('newPartnerCurrency').addEventListener('change', updatePartnerVariancePreview);
+      document.getElementById('varPartner').addEventListener('change', updateVarianceDiffPreview);
+      document.getElementById('varType').addEventListener('change', syncVarianceAmountInputs);
+      document.getElementById('varInternalAmt').addEventListener('input', updateVarianceDiffPreview);
+      document.getElementById('varExternalAmt').addEventListener('input', updateVarianceDiffPreview);
+
+      // Submit Add Partner
+      document.getElementById('addPartnerForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const name = document.getElementById('newPartnerName').value.trim();
+        const currency = document.getElementById('newPartnerCurrency').value;
+        const partnerType = document.getElementById('newPartnerType').value;
+        const corridor = document.getElementById('newPartnerCorridor').value.trim() || `${currency} Reconciliation`;
+        const ledgerBalance = parseFloat(document.getElementById('newPartnerLedgerBal').value) || 0;
+        const statementBalance = parseFloat(document.getElementById('newPartnerStatementBal').value) || 0;
+        const diff = ledgerBalance - statementBalance;
+
+        let baseCode = name.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 3) || 'PRT';
+        let id = baseCode;
+        let counter = 1;
+        while (PARTNERS.some(p => p.id === id)) {
+          id = `${baseCode}${counter++}`;
+        }
+
+        const { error: partnerErr } = await supabaseClient.from('partners').insert({
+          id,
+          name,
+          partner_type: partnerType,
+          corridor,
+          currency,
+          opening_balance: 0,
+          opening_balance_date: '2026-12-23',
+          external_balance: statementBalance
+        });
+        if (partnerErr) {
+          showToast(`Failed to add partner: ${partnerErr.message}`);
+          return;
+        }
+
+        const dailyRows = DATE_RANGE.map((d, idx) => ({
+          partner_id: id,
+          balance_date: d,
+          daily_external_total: idx === DATE_RANGE.length - 1 ? statementBalance : 0
+        }));
+        const { error: dailyErr } = await supabaseClient.from('daily_external_balances').insert(dailyRows);
+        if (dailyErr) {
+          showToast(`Partner added, but daily history failed: ${dailyErr.message}`);
+        }
+
+        if (Math.abs(diff) >= 0.01) {
+          let excType = 'AMOUNT_MISMATCH';
+          if (Math.abs(statementBalance) < 0.01) excType = 'INTERNAL_ONLY';
+          else if (Math.abs(ledgerBalance) < 0.01) excType = 'EXTERNAL_ONLY';
+
+          const { error: excErr } = await supabaseClient.from('reconciliation_exceptions').insert({
+            partner_id: id,
+            txn_date: TODAY_STR,
+            ref_no: `${id}-OPENING-${TODAY_STR.replace(/-/g, '')}`,
+            exception_type: excType,
+            internal_amount: excType === 'EXTERNAL_ONLY' ? 0 : ledgerBalance,
+            external_amount: excType === 'INTERNAL_ONLY' ? 0 : statementBalance,
+            owner: 'Recon Ops',
+            notes: 'Opening balance variance recorded when partner was added.',
+            status: 'OPEN'
+          });
+          if (excErr) {
+            showToast(`Partner added, but opening variance failed: ${excErr.message}`);
+          }
+        }
+
+        closeModal('addPartnerModal');
+        await loadFromSupabase(false);
+        showToast(`Added partner "${name}".`);
+      });
+
+      // Submit Add Variance
+      document.getElementById('addVarianceForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const partnerId = document.getElementById('varPartner').value;
+        const txnDate = document.getElementById('varDate').value;
+        const refNo = document.getElementById('varRefNo').value.trim();
+        const type = document.getElementById('varType').value;
+        const internalAmount = type === 'EXTERNAL_ONLY' ? 0 : (parseFloat(document.getElementById('varInternalAmt').value) || 0);
+        const externalAmount = type === 'INTERNAL_ONLY' ? 0 : (parseFloat(document.getElementById('varExternalAmt').value) || 0);
+        const diff = internalAmount - externalAmount;
+        const notes = document.getElementById('varNotes').value.trim();
+
+        const errEl = document.getElementById('varFormError');
+        if (Math.abs(diff) < 0.01) {
+          errEl.textContent = 'Variance must be non-zero (Internal and External amounts cannot be equal).';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        errEl.classList.add('hidden');
+
+        const { error } = await supabaseClient.from('reconciliation_exceptions').insert({
+          partner_id: partnerId,
+          txn_date: txnDate,
+          ref_no: refNo,
+          exception_type: type,
+          internal_amount: internalAmount,
+          external_amount: externalAmount,
+          owner: 'Recon Ops',
+          notes,
+          status: 'OPEN'
+        });
+        if (error) {
+          errEl.textContent = `Save failed: ${error.message}`;
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        closeModal('addVarianceModal');
+        await loadFromSupabase(false);
+        showToast(`Added variance ${refNo}.`);
+      });
+
+      // Check existing session and subscribe to auth changes
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      await applySession(session);
+      supabaseClient.auth.onAuthStateChange((_event, nextSession) => {
+        if ((nextSession?.user?.id || null) !== (currentSession?.user?.id || null)) {
+          applySession(nextSession);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
