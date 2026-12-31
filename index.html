@@ -173,44 +173,44 @@
 
       <!-- TAB 1: EXECUTIVE SUMMARY -->
       <div id="tab-summary" class="tab-panel p-4 sm:p-5 space-y-3.5">
-        <div class="flex flex-wrap gap-1.5" id="partnerTypeFilters">
-          <button data-ptype="ALL" class="ptype-pill px-2.5 py-1 text-xs font-semibold rounded-lg border transition">All Categories</button>
-          <button data-ptype="Banks C2C Daily" class="ptype-pill px-2.5 py-1 text-xs font-semibold rounded-lg border transition">Banks C2C Daily</button>
-          <button data-ptype="Partners C2C Daily" class="ptype-pill px-2.5 py-1 text-xs font-semibold rounded-lg border transition">Partners C2C Daily</button>
-          <button data-ptype="Banks B2B Daily" class="ptype-pill px-2.5 py-1 text-xs font-semibold rounded-lg border transition">Banks B2B Daily</button>
-          <button data-ptype="Partners B2B Monthly" class="ptype-pill px-2.5 py-1 text-xs font-semibold rounded-lg border transition">Partners B2B Monthly</button>
-          <button data-ptype="Bank Biz Daily" class="ptype-pill px-2.5 py-1 text-xs font-semibold rounded-lg border transition">Bank Biz Daily</button>
-          <button data-ptype="Partner Biz Monthly" class="ptype-pill px-2.5 py-1 text-xs font-semibold rounded-lg border transition">Partner Biz Monthly</button>
-          <button data-ptype="Local Bank Monthly FX" class="ptype-pill px-2.5 py-1 text-xs font-semibold rounded-lg border transition">Local Bank Monthly FX</button>
-          <button data-ptype="Nostro Accounts" class="ptype-pill px-2.5 py-1 text-xs font-semibold rounded-lg border transition">Nostro Accounts</button>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
           <div class="flex flex-wrap items-center gap-2">
             <div class="inline-flex rounded-xl bg-slate-100 p-0.5 text-xs font-semibold">
               <button data-status="ALL" class="status-pill px-2.5 py-1 rounded-lg transition">All</button>
               <button data-status="ACTION" class="status-pill px-2.5 py-1 rounded-lg transition">Action Req</button>
               <button data-status="MATCHED" class="status-pill px-2.5 py-1 rounded-lg transition">Matched</button>
             </div>
-            <select id="currencyFilter" class="px-2.5 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <div class="flex items-center gap-1">
+              <select id="categoryFilter" aria-label="Filter by category" class="px-2.5 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="ALL">All Categories</option>
+              </select>
+              <button id="btnOpenManageCategories" title="Add or edit categories in database" class="px-2.5 py-1.5 text-xs font-semibold rounded-xl border border-slate-300 bg-slate-50 text-slate-600 hover:text-indigo-700 hover:border-indigo-300 hover:bg-indigo-50 transition flex items-center gap-1 whitespace-nowrap">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <span class="hidden sm:inline">Manage</span>
+              </button>
+            </div>
+            <select id="currencyFilter" aria-label="Filter by currency" class="px-2.5 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
               <option value="ALL">All Currencies</option>
             </select>
           </div>
           <span id="summaryCountLabel" class="text-xs font-medium text-slate-500 whitespace-nowrap"></span>
         </div>
 
-        <div class="overflow-auto max-h-[62vh] rounded-xl border border-slate-200/80 thin-scroll">
-          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+        <div class="overflow-auto max-h-[64vh] rounded-xl border border-slate-200/80 thin-scroll">
+          <table class="w-full text-left border-collapse text-xs">
             <thead class="sticky top-0 z-10 bg-slate-50/95 backdrop-blur-sm shadow-[0_1px_0_0_#e2e8f0]">
               <tr class="text-[11px] uppercase tracking-wider text-slate-500">
-                <th data-sort="name" class="sortable py-2.5 px-3 font-semibold">Partner &amp; Ledger <span class="sort-ind"></span></th>
-                <th data-sort="partnerType" class="sortable py-2.5 px-3 font-semibold">Category <span class="sort-ind"></span></th>
-                <th data-sort="currency" class="sortable py-2.5 px-3 font-semibold">CCY <span class="sort-ind"></span></th>
-                <th data-sort="internalBalance" class="sortable py-2.5 px-3 font-semibold text-right">Internal Bal <span class="sort-ind"></span></th>
-                <th data-sort="externalBalance" class="sortable py-2.5 px-3 font-semibold text-right">External Bal <span class="sort-ind"></span></th>
-                <th data-sort="variance" class="sortable py-2.5 px-3 font-semibold text-right">Variance <span class="sort-ind"></span></th>
-                <th data-sort="matchedUntil" class="sortable py-2.5 px-3 font-semibold">Matched Until <span class="sort-ind"></span></th>
-                <th data-sort="status" class="sortable py-2.5 px-3 font-semibold text-center">Status <span class="sort-ind"></span></th>
+                <th data-sort="name" class="sortable py-2.5 px-2.5 font-semibold">Partner &amp; Ledger <span class="sort-ind"></span></th>
+                <th data-sort="partnerType" class="sortable py-2.5 px-2.5 font-semibold">Category <span class="sort-ind"></span></th>
+                <th data-sort="currency" class="sortable py-2.5 px-2 font-semibold">CCY <span class="sort-ind"></span></th>
+                <th data-sort="internalBalance" class="sortable py-2.5 px-2.5 font-semibold text-right">Internal Bal <span class="sort-ind"></span></th>
+                <th data-sort="externalBalance" class="sortable py-2.5 px-2.5 font-semibold text-right">External Bal <span class="sort-ind"></span></th>
+                <th data-sort="variance" class="sortable py-2.5 px-2.5 font-semibold text-right">Variance <span class="sort-ind"></span></th>
+                <th data-sort="matchedUntil" class="sortable py-2.5 px-2.5 font-semibold">Matched Until <span class="sort-ind"></span></th>
+                <th data-sort="status" class="sortable py-2.5 px-2.5 font-semibold text-center">Status <span class="sort-ind"></span></th>
               </tr>
             </thead>
             <tbody id="summaryTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
@@ -228,7 +228,10 @@
             <button data-type="INTERNAL_ONLY" class="type-pill px-2.5 py-1 text-xs font-semibold rounded-lg border transition">Internal Only</button>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <select id="excCurrencyFilter" class="px-2.5 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <select id="excCategoryFilter" aria-label="Filter exceptions by category" class="px-2.5 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="ALL">All Categories</option>
+            </select>
+            <select id="excCurrencyFilter" aria-label="Filter exceptions by currency" class="px-2.5 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
               <option value="ALL">All Currencies</option>
             </select>
             <select id="excPartnerFilter" class="max-w-[200px] px-2.5 py-1.5 text-xs font-medium bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
@@ -461,6 +464,27 @@
     </div>
   </div>
 
+  <!-- MANAGE CATEGORIES MODAL -->
+  <div id="manageCategoriesModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden animate-fadeIn">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">Manage Report Categories</h3>
+          <p class="text-[11px] text-slate-500">Add, rename, reorder, or remove categories stored in Supabase.</p>
+        </div>
+        <button data-close="manageCategoriesModal" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">&times;</button>
+      </div>
+      <div class="p-5 space-y-4 text-xs sm:text-sm">
+        <form id="addCategoryForm" class="flex items-center gap-2">
+          <input id="newCategoryName" required type="text" placeholder="New category name (e.g. Wallet Daily)" class="flex-1 px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input id="newCategoryOrder" type="number" min="1" placeholder="Order" class="w-20 px-2.5 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 tabular-nums" />
+          <button type="submit" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm whitespace-nowrap">+ Add</button>
+        </form>
+        <div id="categoriesListContainer" class="max-h-[45vh] overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-xl thin-scroll"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICATION -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg"></div>
 
@@ -476,6 +500,7 @@
     ];
 
     let PARTNERS = [];
+    let CATEGORIES = [];
     let exceptions = [];
     let authMode = 'signin';
     let currentSession = null;
@@ -515,17 +540,24 @@
       const bar = document.getElementById('loadingBar');
       if (bar) bar.classList.remove('hidden');
       try {
-        const [partnersRes, dailyRes, excRes] = await Promise.all([
+        const [partnersRes, dailyRes, excRes, catRes] = await Promise.all([
           supabaseClient.from('partners').select('*').eq('is_active', true).order('created_at', { ascending: true }),
           supabaseClient.from('daily_external_balances').select('partner_id, balance_date, daily_external_total'),
-          supabaseClient.from('reconciliation_exceptions').select('*').order('created_at', { ascending: false })
+          supabaseClient.from('reconciliation_exceptions').select('*').order('created_at', { ascending: false }),
+          supabaseClient.from('report_categories').select('*').eq('is_active', true).order('sort_order', { ascending: true }).order('name', { ascending: true })
         ]);
 
-        if (partnersRes.error || dailyRes.error || excRes.error) {
-          const err = partnersRes.error || dailyRes.error || excRes.error;
+        if (partnersRes.error || dailyRes.error || excRes.error || catRes.error) {
+          const err = partnersRes.error || dailyRes.error || excRes.error || catRes.error;
           showToast(`Failed to load data: ${err.message}`);
           return;
         }
+
+        CATEGORIES = (catRes.data || []).map(c => ({
+          id: c.id,
+          name: c.name,
+          sortOrder: Number(c.sort_order) || 100
+        }));
 
         const dailyMap = {};
         (dailyRes.data || []).forEach(row => {
@@ -696,6 +728,30 @@
       const varSelect = document.getElementById('varPartner');
       const curSelect1 = document.getElementById('currencyFilter');
       const curSelect2 = document.getElementById('excCurrencyFilter');
+      const catSelect1 = document.getElementById('categoryFilter');
+      const catSelect2 = document.getElementById('excCategoryFilter');
+      const newPartnerCat = document.getElementById('newPartnerType');
+
+      // Dynamic categories from DB (plus any ad-hoc partner_type already in partners)
+      const catCounts = {};
+      PARTNERS.forEach(p => { catCounts[p.partnerType] = (catCounts[p.partnerType] || 0) + 1; });
+      const dbCatNames = CATEGORIES.map(c => c.name);
+      const extraCatNames = Object.keys(catCounts).filter(n => n && !dbCatNames.includes(n)).sort();
+      const allCatNames = [...dbCatNames, ...extraCatNames];
+
+      if (partnerTypeFilter !== 'ALL' && !allCatNames.includes(partnerTypeFilter)) {
+        partnerTypeFilter = 'ALL';
+      }
+      const catHtml = `<option value="ALL">All Categories (${PARTNERS.length})</option>` +
+        allCatNames.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)} (${catCounts[name] || 0})</option>`).join('');
+      catSelect1.innerHTML = catHtml;
+      catSelect2.innerHTML = catHtml;
+      catSelect1.value = partnerTypeFilter;
+      catSelect2.value = partnerTypeFilter;
+
+      const prevNewCat = newPartnerCat.value;
+      newPartnerCat.innerHTML = allCatNames.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
+      if (prevNewCat && allCatNames.includes(prevNewCat)) newPartnerCat.value = prevNewCat;
 
       excSelect.innerHTML = `<option value="ALL">All Partners</option>` +
         PARTNERS.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (${escapeHtml(p.currency)})</option>`).join('');
@@ -894,21 +950,21 @@
         const subText = p.ledgerName || p.corridor;
         return `
           <tr onclick="openVarianceDetailsForPartner('${escapeHtml(p.id)}')" class="hover:bg-indigo-50/40 cursor-pointer transition">
-            <td class="py-2.5 px-3 max-w-[300px]">
-              <div class="font-bold text-slate-900 leading-snug">${escapeHtml(p.name)}</div>
+            <td class="py-2.5 px-2.5 max-w-[235px]">
+              <div class="font-bold text-slate-900 leading-snug truncate" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</div>
               <div class="text-[11px] text-slate-500 truncate" title="${escapeHtml(subText)}">${escapeHtml(subText)}</div>
             </td>
-            <td class="py-2.5 px-3">
+            <td class="py-2.5 px-2.5">
               <span class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap">${escapeHtml(p.partnerType || 'Other')}</span>
             </td>
-            <td class="py-2.5 px-3 font-bold text-xs text-slate-600">${escapeHtml(p.currency)}</td>
-            <td class="py-2.5 px-3 text-right font-semibold tabular-nums text-slate-800 whitespace-nowrap">${escapeHtml(formatMoney(s.internalBalance, false, p.currency))}</td>
-            <td class="py-2.5 px-3 text-right font-semibold tabular-nums text-slate-800 whitespace-nowrap">${escapeHtml(formatMoney(s.externalBalance, false, p.currency))}</td>
-            <td class="py-2.5 px-3 text-right whitespace-nowrap">
+            <td class="py-2.5 px-2 font-bold text-xs text-slate-600">${escapeHtml(p.currency)}</td>
+            <td class="py-2.5 px-2.5 text-right font-semibold tabular-nums text-slate-800 whitespace-nowrap">${escapeHtml(formatMoney(s.internalBalance, false, p.currency))}</td>
+            <td class="py-2.5 px-2.5 text-right font-semibold tabular-nums text-slate-800 whitespace-nowrap">${escapeHtml(formatMoney(s.externalBalance, false, p.currency))}</td>
+            <td class="py-2.5 px-2.5 text-right whitespace-nowrap">
               <span class="font-bold tabular-nums ${varColor}">${escapeHtml(formatMoney(s.variance, true, p.currency))}</span>
             </td>
-            <td class="py-2.5 px-3 font-medium text-slate-600 whitespace-nowrap">${escapeHtml(formatDateShort(s.matchedUntil))}</td>
-            <td class="py-2.5 px-3 text-center whitespace-nowrap">
+            <td class="py-2.5 px-2.5 font-medium text-slate-600 whitespace-nowrap">${escapeHtml(formatDateShort(s.matchedUntil))}</td>
+            <td class="py-2.5 px-2.5 text-center whitespace-nowrap">
               ${s.isMatched
                 ? '<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-100 text-emerald-700">MATCHED</span>'
                 : `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-100 text-amber-800">ACTION (${s.openCount})</span>`}
@@ -1077,24 +1133,104 @@
           ? 'type-pill px-2.5 py-1 text-xs font-semibold rounded-lg border border-indigo-600 bg-indigo-600 text-white transition'
           : 'type-pill px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-600 hover:bg-slate-50 transition';
       });
-      const catCounts = { ALL: PARTNERS.length };
-      PARTNERS.forEach(p => { catCounts[p.partnerType] = (catCounts[p.partnerType] || 0) + 1; });
-      document.querySelectorAll('.ptype-pill').forEach(pill => {
-        const key = pill.dataset.ptype;
-        const isActive = key === partnerTypeFilter;
-        const label = key === 'ALL' ? 'All Categories' : key;
-        const cnt = catCounts[key] || 0;
-        pill.innerHTML = `${escapeHtml(label)} <span class="ml-1 opacity-75 text-[10px]">${cnt}</span>`;
-        pill.className = isActive
-          ? 'ptype-pill px-2.5 py-1 text-xs font-semibold rounded-lg border border-indigo-600 bg-indigo-600 text-white transition'
-          : 'ptype-pill px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:border-slate-300 transition';
-      });
       document.querySelectorAll('.status-pill').forEach(pill => {
         const isActive = pill.dataset.status === statusFilter;
         pill.className = isActive
           ? 'status-pill px-2.5 py-1 rounded-lg bg-white text-indigo-700 shadow-sm transition'
           : 'status-pill px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition';
       });
+    }
+
+    function renderManageCategoriesModal() {
+      const container = document.getElementById('categoriesListContainer');
+      const catCounts = {};
+      PARTNERS.forEach(p => { catCounts[p.partnerType] = (catCounts[p.partnerType] || 0) + 1; });
+
+      if (CATEGORIES.length === 0) {
+        container.innerHTML = '<div class="p-6 text-center text-xs text-slate-400">No categories yet. Add one above.</div>';
+        return;
+      }
+
+      container.innerHTML = CATEGORIES.map(c => {
+        const count = catCounts[c.name] || 0;
+        return `
+          <div class="p-2.5 flex items-center gap-2 bg-white hover:bg-slate-50/70">
+            <input id="catOrder-${escapeHtml(c.id)}" type="number" min="1" value="${c.sortOrder}" class="w-16 px-2 py-1.5 text-xs bg-white border border-slate-200 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" title="Sort order" />
+            <input id="catName-${escapeHtml(c.id)}" type="text" value="${escapeHtml(c.name)}" class="flex-1 px-2.5 py-1.5 text-xs font-semibold text-slate-800 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-slate-100 text-slate-500 whitespace-nowrap">${count} acct</span>
+            <button type="button" onclick="saveCategoryRow('${escapeHtml(c.id)}')" class="px-2.5 py-1.5 text-[11px] font-semibold rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition">Save</button>
+            <button type="button" onclick="deleteCategoryRow('${escapeHtml(c.id)}')" class="px-2 py-1.5 text-[11px] font-semibold rounded-lg border border-slate-200 text-slate-500 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50 transition" title="Delete category">&times;</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openManageCategoriesModal() {
+      document.getElementById('newCategoryName').value = '';
+      document.getElementById('newCategoryOrder').value = String((CATEGORIES.length || 0) + 1);
+      renderManageCategoriesModal();
+      openModal('manageCategoriesModal');
+    }
+
+    async function saveCategoryRow(catId) {
+      const cat = CATEGORIES.find(c => c.id === catId);
+      if (!cat) return;
+      const newName = document.getElementById(`catName-${catId}`).value.trim();
+      const newOrder = parseInt(document.getElementById(`catOrder-${catId}`).value, 10) || 100;
+      if (!newName) {
+        showToast('Category name cannot be empty.');
+        return;
+      }
+
+      const oldName = cat.name;
+      const { error } = await supabaseClient
+        .from('report_categories')
+        .update({ name: newName, sort_order: newOrder })
+        .eq('id', catId);
+      if (error) {
+        showToast(`Failed to update category: ${error.message}`);
+        return;
+      }
+
+      if (oldName !== newName) {
+        const { error: pErr } = await supabaseClient
+          .from('partners')
+          .update({ partner_type: newName })
+          .eq('partner_type', oldName);
+        if (pErr) {
+          showToast(`Category renamed, but partner sync failed: ${pErr.message}`);
+        }
+        if (partnerTypeFilter === oldName) partnerTypeFilter = newName;
+      }
+
+      await loadFromSupabase(false);
+      renderManageCategoriesModal();
+      showToast(`Saved category "${newName}".`);
+    }
+
+    async function deleteCategoryRow(catId) {
+      const cat = CATEGORIES.find(c => c.id === catId);
+      if (!cat) return;
+      const assigned = PARTNERS.filter(p => p.partnerType === cat.name).length;
+      if (assigned > 0) {
+        showToast(`Cannot delete "${cat.name}" while ${assigned} account(s) use it. Rename it instead.`);
+        return;
+      }
+      if (!confirm(`Delete category "${cat.name}"?`)) return;
+
+      const { error } = await supabaseClient
+        .from('report_categories')
+        .delete()
+        .eq('id', catId);
+      if (error) {
+        showToast(`Failed to delete category: ${error.message}`);
+        return;
+      }
+
+      if (partnerTypeFilter === cat.name) partnerTypeFilter = 'ALL';
+      await loadFromSupabase(false);
+      renderManageCategoriesModal();
+      showToast(`Deleted category "${cat.name}".`);
     }
 
     function switchTab(tabName) {
@@ -1452,12 +1588,33 @@
         });
       });
 
-      // Partner type filter pills
-      document.querySelectorAll('.ptype-pill').forEach(pill => {
-        pill.addEventListener('click', () => {
-          partnerTypeFilter = pill.dataset.ptype;
+      // Category dropdowns (synced across Tab 1 and Tab 2)
+      ['categoryFilter', 'excCategoryFilter'].forEach(id => {
+        document.getElementById(id).addEventListener('change', e => {
+          partnerTypeFilter = e.target.value;
           renderAll();
         });
+      });
+
+      // Manage Categories button & form
+      document.getElementById('btnOpenManageCategories').addEventListener('click', openManageCategoriesModal);
+      document.getElementById('addCategoryForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const name = document.getElementById('newCategoryName').value.trim();
+        const sortOrder = parseInt(document.getElementById('newCategoryOrder').value, 10) || (CATEGORIES.length + 1);
+        if (!name) return;
+        const { error } = await supabaseClient
+          .from('report_categories')
+          .insert({ name, sort_order: sortOrder });
+        if (error) {
+          showToast(`Failed to add category: ${error.message}`);
+          return;
+        }
+        document.getElementById('newCategoryName').value = '';
+        await loadFromSupabase(false);
+        document.getElementById('newCategoryOrder').value = String(CATEGORIES.length + 1);
+        renderManageCategoriesModal();
+        showToast(`Added category "${name}".`);
       });
 
       // Status filter pills
@@ -1528,7 +1685,7 @@
       document.querySelectorAll('[data-close]').forEach(btn => {
         btn.addEventListener('click', () => closeModal(btn.dataset.close));
       });
-      ['addPartnerModal', 'addVarianceModal', 'varianceDetailsModal'].forEach(modalId => {
+      ['addPartnerModal', 'addVarianceModal', 'varianceDetailsModal', 'manageCategoriesModal'].forEach(modalId => {
         const modalEl = document.getElementById(modalId);
         modalEl.addEventListener('click', e => {
           if (e.target === modalEl) closeModal(modalId);
@@ -1536,7 +1693,7 @@
       });
       document.addEventListener('keydown', e => {
         if (e.key === 'Escape') {
-          ['addPartnerModal', 'addVarianceModal', 'varianceDetailsModal'].forEach(closeModal);
+          ['addPartnerModal', 'addVarianceModal', 'varianceDetailsModal', 'manageCategoriesModal'].forEach(closeModal);
         }
       });
 
