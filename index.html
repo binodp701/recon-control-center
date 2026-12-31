@@ -72,7 +72,7 @@
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 leading-tight">Reconciliation Control Center</h1>
-          <p class="text-xs text-slate-500">Internal Ledger vs. External Partner Balances &bull; As of Dec 30, 2026</p>
+          <p class="text-xs text-slate-500">Internal Ledger vs. External Partner Balances &bull; Report as of Dec 22, 2026</p>
         </div>
       </div>
 
@@ -145,17 +145,17 @@
       <div id="tab-summary" class="tab-panel p-4 sm:p-5 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div class="flex flex-wrap gap-1.5" id="partnerTypeFilters">
-            <button data-ptype="ALL" class="ptype-pill px-3 py-1.5 text-xs font-semibold rounded-lg border transition">All Types</button>
-            <button data-ptype="Virtual Account" class="ptype-pill px-3 py-1.5 text-xs font-semibold rounded-lg border transition">Virtual Account</button>
-            <button data-ptype="Domestic CMS" class="ptype-pill px-3 py-1.5 text-xs font-semibold rounded-lg border transition">Domestic CMS</button>
-            <button data-ptype="Payout Network" class="ptype-pill px-3 py-1.5 text-xs font-semibold rounded-lg border transition">Payout Network</button>
-            <button data-ptype="FX Settlement" class="ptype-pill px-3 py-1.5 text-xs font-semibold rounded-lg border transition">FX Settlement</button>
+            <button data-ptype="ALL" class="ptype-pill px-3 py-1.5 text-xs font-semibold rounded-lg border transition">All Categories</button>
+            <button data-ptype="Banks C2C Daily" class="ptype-pill px-3 py-1.5 text-xs font-semibold rounded-lg border transition">Banks C2C Daily</button>
+            <button data-ptype="Partners C2C Daily" class="ptype-pill px-3 py-1.5 text-xs font-semibold rounded-lg border transition">Partners C2C Daily</button>
+            <button data-ptype="Banks B2B Daily" class="ptype-pill px-3 py-1.5 text-xs font-semibold rounded-lg border transition">Banks B2B Daily</button>
+            <button data-ptype="Partners B2B Monthly" class="ptype-pill px-3 py-1.5 text-xs font-semibold rounded-lg border transition">Partners B2B Monthly</button>
+            <button data-ptype="Bank Biz Daily" class="ptype-pill px-3 py-1.5 text-xs font-semibold rounded-lg border transition">Bank Biz Daily</button>
+            <button data-ptype="Partner Biz Monthly" class="ptype-pill px-3 py-1.5 text-xs font-semibold rounded-lg border transition">Partner Biz Monthly</button>
+            <button data-ptype="Local Bank Monthly FX" class="ptype-pill px-3 py-1.5 text-xs font-semibold rounded-lg border transition">Local Bank Monthly FX</button>
+            <button data-ptype="Nostro Accounts" class="ptype-pill px-3 py-1.5 text-xs font-semibold rounded-lg border transition">Nostro Accounts</button>
           </div>
-          <span id="summaryCountLabel" class="text-[11px] font-medium text-slate-500"></span>
-        </div>
-        <div id="excActiveFilterBanner" class="hidden flex items-center justify-between px-3 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-800">
-          <span id="excActiveFilterText"></span>
-          <button id="btnClearPartnerTypeFilter" class="font-bold text-indigo-700 hover:underline ml-3">Clear filter</button>
+          <span id="summaryCountLabel" class="text-[11px] font-medium text-slate-500 whitespace-nowrap"></span>
         </div>
 
         <div class="overflow-x-auto">
@@ -292,21 +292,34 @@
             <select id="newPartnerCurrency" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
               <option value="USD">USD</option>
               <option value="KRW">KRW</option>
-              <option value="EUR">EUR</option>
+              <option value="IDR">IDR</option>
+              <option value="KHR">KHR</option>
+              <option value="CNY">CNY</option>
               <option value="JPY">JPY</option>
-              <option value="SGD">SGD</option>
+              <option value="BDT">BDT</option>
+              <option value="LKR">LKR</option>
+              <option value="MMK">MMK</option>
+              <option value="NPR">NPR</option>
               <option value="PHP">PHP</option>
+              <option value="THB">THB</option>
+              <option value="VND">VND</option>
+              <option value="EUR">EUR</option>
+              <option value="SGD">SGD</option>
             </select>
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="newPartnerType" class="block font-semibold text-slate-700 mb-1">Partner Type *</label>
+            <label for="newPartnerType" class="block font-semibold text-slate-700 mb-1">Report Category *</label>
             <select id="newPartnerType" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
-              <option value="Virtual Account">Virtual Account</option>
-              <option value="Domestic CMS">Domestic CMS</option>
-              <option value="Payout Network">Payout Network</option>
-              <option value="FX Settlement">FX Settlement</option>
+              <option value="Banks C2C Daily">Banks C2C Daily</option>
+              <option value="Partners C2C Daily">Partners C2C Daily</option>
+              <option value="Banks B2B Daily">Banks B2B Daily</option>
+              <option value="Partners B2B Monthly">Partners B2B Monthly</option>
+              <option value="Bank Biz Daily">Bank Biz Daily</option>
+              <option value="Partner Biz Monthly">Partner Biz Monthly</option>
+              <option value="Local Bank Monthly FX">Local Bank Monthly FX</option>
+              <option value="Nostro Accounts">Nostro Accounts</option>
             </select>
           </div>
           <div>
@@ -354,7 +367,7 @@
           </div>
           <div>
             <label for="varDate" class="block font-semibold text-slate-700 mb-1">Transaction Date *</label>
-            <input id="varDate" required type="date" value="2026-12-30" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <input id="varDate" required type="date" value="2026-12-22" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -420,7 +433,7 @@
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_qybKJygXDiYbGzoUHH19xQ_Yv63hFCH';
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
-    const TODAY_STR = '2026-12-30';
+    const TODAY_STR = '2026-12-22';
     const DATE_RANGE = [
       '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27',
       '2026-12-28', '2026-12-29', '2026-12-30'
@@ -486,7 +499,9 @@
         name: p.name,
         partnerType: p.partner_type,
         corridor: p.corridor || '',
+        ledgerName: p.ledger_name || '',
         currency: (p.currency || 'USD').trim(),
+        reconDate: p.recon_date || TODAY_STR,
         externalBalance: Number(p.external_balance) || 0,
         openingBalanceDec23: Number(p.opening_balance) || 0,
         dailyExternalTotals: dailyMap[p.id] || {}
@@ -542,10 +557,19 @@
     const CURRENCY_CONFIG = {
       USD: { symbol: '$', decimals: 2 },
       KRW: { symbol: '₩', decimals: 0 },
-      EUR: { symbol: '€', decimals: 2 },
+      IDR: { symbol: 'Rp', decimals: 0 },
+      KHR: { symbol: 'KHR ', decimals: 0 },
+      CNY: { symbol: '¥', decimals: 2 },
       JPY: { symbol: '¥', decimals: 0 },
-      SGD: { symbol: 'S$', decimals: 2 },
-      PHP: { symbol: '₱', decimals: 2 }
+      BDT: { symbol: '৳', decimals: 2 },
+      LKR: { symbol: 'LKR ', decimals: 2 },
+      MMK: { symbol: 'MMK ', decimals: 2 },
+      NPR: { symbol: 'NPR ', decimals: 2 },
+      PHP: { symbol: '₱', decimals: 2 },
+      THB: { symbol: '฿', decimals: 2 },
+      VND: { symbol: '₫', decimals: 0 },
+      EUR: { symbol: '€', decimals: 2 },
+      SGD: { symbol: 'S$', decimals: 2 }
     };
 
     function escapeHtml(str) {
@@ -605,7 +629,7 @@
       const openList = exceptions.filter(e => e.partnerId === partner.id && e.status === 'OPEN');
       const variance = openList.reduce((acc, e) => acc + e.diff, 0);
       const internalBalance = partner.externalBalance + variance;
-      let matchedUntil = TODAY_STR;
+      let matchedUntil = partner.reconDate || TODAY_STR;
       if (openList.length > 0) {
         const oldest = openList.map(e => e.txnDate).sort()[0];
         matchedUntil = getPreviousDateStr(oldest);
@@ -642,7 +666,12 @@
     }
 
     function renderKpiCurrencyValue(el, totalsByCurrency, signed = false) {
-      const entries = Object.entries(totalsByCurrency);
+      const priority = ['USD', 'KRW', 'IDR', 'CNY', 'THB', 'NPR', 'VND', 'KHR', 'BDT', 'LKR', 'MMK', 'PHP', 'JPY'];
+      const entries = Object.entries(totalsByCurrency).sort(([a], [b]) => {
+        const ia = priority.indexOf(a);
+        const ib = priority.indexOf(b);
+        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+      });
       if (entries.length === 0) {
         el.textContent = formatMoney(0, signed, 'USD');
         return;
@@ -652,18 +681,21 @@
         el.textContent = formatMoney(val, signed, cur);
         return;
       }
-      el.innerHTML = entries
-        .map(([cur, val]) => `<div class="text-sm sm:text-base leading-snug"><span class="text-[11px] font-semibold opacity-70 mr-1">${escapeHtml(cur)}</span>${escapeHtml(formatMoney(val, signed, cur))}</div>`)
-        .join('');
+      el.innerHTML = `<div class="max-h-24 overflow-y-auto pr-1 space-y-0.5">${entries
+        .map(([cur, val]) => `<div class="text-xs sm:text-sm leading-snug flex items-baseline justify-between gap-2"><span class="text-[10px] font-bold opacity-70">${escapeHtml(cur)}</span><span class="tabular-nums">${escapeHtml(formatMoney(val, signed, cur))}</span></div>`)
+        .join('')}</div>`;
     }
 
     function renderKPIs() {
+      const scopedPartners = partnerTypeFilter === 'ALL'
+        ? PARTNERS
+        : PARTNERS.filter(p => p.partnerType === partnerTypeFilter);
       const intByCur = {};
       const extByCur = {};
       const varByCur = {};
       let totalOpen = 0;
       let earliest = TODAY_STR;
-      PARTNERS.forEach(p => {
+      scopedPartners.forEach(p => {
         const s = getPartnerSummary(p);
         const cur = p.currency || 'USD';
         intByCur[cur] = (intByCur[cur] || 0) + s.internalBalance;
@@ -675,10 +707,12 @@
       renderKpiCurrencyValue(document.getElementById('kpiInternal'), intByCur, false);
       renderKpiCurrencyValue(document.getElementById('kpiExternal'), extByCur, false);
       renderKpiCurrencyValue(document.getElementById('kpiVariance'), varByCur, true);
-      document.getElementById('kpiPartnerCount').textContent = `Across ${PARTNERS.length} active partners`;
+      const scopeNote = partnerTypeFilter === 'ALL' ? '' : ` (${partnerTypeFilter})`;
+      document.getElementById('kpiPartnerCount').textContent = `Across ${scopedPartners.length} active accounts${scopeNote}`;
       document.getElementById('kpiOpenCount').textContent = `${totalOpen} open unmatched records`;
-      document.getElementById('kpiMatchedUntil').textContent = formatDateShort(earliest);
-      document.getElementById('tabExcBadge').textContent = totalOpen;
+      document.getElementById('kpiMatchedUntil').textContent = scopedPartners.length ? formatDateShort(earliest) : '-';
+      const allOpen = exceptions.filter(e => e.status === 'OPEN').length;
+      document.getElementById('tabExcBadge').textContent = allOpen;
     }
 
     function renderSummaryTable() {
@@ -690,13 +724,14 @@
           p.name.toLowerCase().includes(q) ||
           p.currency.toLowerCase().includes(q) ||
           p.corridor.toLowerCase().includes(q) ||
+          (p.ledgerName && p.ledgerName.toLowerCase().includes(q)) ||
           (p.partnerType && p.partnerType.toLowerCase().includes(q))
         );
       });
 
       const countLabel = document.getElementById('summaryCountLabel');
       if (countLabel) {
-        countLabel.textContent = `Showing ${filtered.length} of ${PARTNERS.length} partners`;
+        countLabel.textContent = `Showing ${filtered.length} of ${PARTNERS.length} accounts`;
       }
 
       if (filtered.length === 0) {
@@ -707,12 +742,13 @@
       tbody.innerHTML = filtered.map(p => {
         const s = getPartnerSummary(p);
         const varColor = Math.abs(s.variance) < 0.01 ? 'text-emerald-600' : 'text-rose-600 underline decoration-dotted cursor-pointer';
+        const subText = p.ledgerName || p.corridor;
         return `
           <tr class="hover:bg-slate-50/80 transition">
-            <td class="py-3 px-3">
-              <button onclick="excPartnerFilter='${escapeHtml(p.id)}'; document.getElementById('excPartnerFilter').value='${escapeHtml(p.id)}'; switchTab('exceptions');" class="text-left group">
+            <td class="py-3 px-3 max-w-[280px]">
+              <button onclick="excPartnerFilter='${escapeHtml(p.id)}'; document.getElementById('excPartnerFilter').value='${escapeHtml(p.id)}'; switchTab('exceptions');" class="text-left group w-full">
                 <div class="font-bold text-slate-900 group-hover:text-indigo-600 transition">${escapeHtml(p.name)}</div>
-                <div class="text-[11px] text-slate-500">${escapeHtml(p.corridor)}</div>
+                <div class="text-[11px] text-slate-500 truncate" title="${escapeHtml(subText)}">${escapeHtml(subText)}</div>
               </button>
             </td>
             <td class="py-3 px-3">
@@ -808,21 +844,16 @@
       const cur = p.currency || 'USD';
 
       const partnerOpen = exceptions.filter(e => e.partnerId === p.id && e.status === 'OPEN');
-      const priorOpen = partnerOpen.filter(e => e.txnDate < DATE_RANGE[0]);
-      const priorVar = priorOpen.reduce((s, e) => s + e.diff, 0);
-      const extraFutureDates = [...new Set(partnerOpen.filter(e => e.txnDate > DATE_RANGE[DATE_RANGE.length - 1]).map(e => e.txnDate))].sort();
-      const allDates = [...DATE_RANGE, ...extraFutureDates];
+      const dailyDates = Object.keys(p.dailyExternalTotals || {});
+      const excDates = partnerOpen.map(e => e.txnDate);
+      const allDates = [...new Set([...dailyDates, ...excDates])].sort();
+      if (allDates.length === 0) allDates.push(p.reconDate || TODAY_STR);
 
       const noticeEl = document.getElementById('historyNoticeBanner');
-      if (priorOpen.length > 0) {
-        noticeEl.textContent = `Opening Internal Balance includes ${priorOpen.length} open exception(s) dated before ${formatDateShort(DATE_RANGE[0])} (${formatMoney(priorVar, true, cur)}).`;
-        noticeEl.classList.remove('hidden');
-      } else {
-        noticeEl.classList.add('hidden');
-      }
+      noticeEl.classList.add('hidden');
 
       let runExt = p.openingBalanceDec23 || 0;
-      let runInt = (p.openingBalanceDec23 || 0) + priorVar;
+      let runInt = p.openingBalanceDec23 || 0;
       const rows = allDates.map(d => {
         const dailyExt = (p.dailyExternalTotals && p.dailyExternalTotals[d]) || 0;
         const openOnDate = partnerOpen.filter(e => e.txnDate === d);
@@ -939,7 +970,7 @@
     function openAddPartnerModal() {
       document.getElementById('newPartnerName').value = '';
       document.getElementById('newPartnerCurrency').value = 'USD';
-      document.getElementById('newPartnerType').value = 'Virtual Account';
+      document.getElementById('newPartnerType').value = 'Partners C2C Daily';
       document.getElementById('newPartnerCorridor').value = '';
       document.getElementById('newPartnerLedgerBal').value = '0.00';
       document.getElementById('newPartnerStatementBal').value = '0.00';
@@ -1068,7 +1099,7 @@
           <div class="p-3.5 rounded-xl border border-slate-200 flex items-center justify-between gap-3">
             <div>
               <div class="font-mono text-xs font-bold text-slate-800">${escapeHtml(e.refNo)}</div>
-              <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(e.notes || 'No notes recorded yet.')}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5 whitespace-pre-line">${escapeHtml(e.notes || 'No notes recorded yet.')}</div>
             </div>
             <div class="text-right">
               <div class="font-bold text-rose-600 tabular-nums">${escapeHtml(formatMoney(e.diff, true, cur))}</div>
@@ -1303,9 +1334,11 @@
           name,
           partner_type: partnerType,
           corridor,
+          ledger_name: corridor,
           currency,
           opening_balance: 0,
-          opening_balance_date: '2026-12-23',
+          opening_balance_date: TODAY_STR,
+          recon_date: TODAY_STR,
           external_balance: statementBalance
         });
         if (partnerErr) {
@@ -1313,12 +1346,11 @@
           return;
         }
 
-        const dailyRows = DATE_RANGE.map((d, idx) => ({
+        const { error: dailyErr } = await supabaseClient.from('daily_external_balances').insert({
           partner_id: id,
-          balance_date: d,
-          daily_external_total: idx === DATE_RANGE.length - 1 ? statementBalance : 0
-        }));
-        const { error: dailyErr } = await supabaseClient.from('daily_external_balances').insert(dailyRows);
+          balance_date: TODAY_STR,
+          daily_external_total: statementBalance
+        });
         if (dailyErr) {
           showToast(`Partner added, but daily history failed: ${dailyErr.message}`);
         }

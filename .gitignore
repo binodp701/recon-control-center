@@ -4,3 +4,5 @@ Thumbs.db
 .env
 .env.local
 .vercel
+*.xlsx
+supabase/03_real_data_*.sql
