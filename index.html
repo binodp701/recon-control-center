@@ -49,7 +49,7 @@
         </div>
       </div>
 
-      <form id="authForm" class="p-6 space-y-4 text-sm">
+      <form id="authForm" method="post" action="#dashboard" autocomplete="on" class="p-6 space-y-4 text-sm">
         <div class="flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
           <button type="button" id="authModeSignIn" class="flex-1 py-1.5 rounded-lg bg-white text-indigo-700 shadow-sm transition">Sign In</button>
           <button type="button" id="authModeSignUp" class="flex-1 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">Create Account</button>
@@ -57,11 +57,11 @@
 
         <div>
           <label for="authEmail" class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
-          <input id="authEmail" type="email" required autocomplete="email" placeholder="ops@company.com" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input id="authEmail" name="username" type="email" required autocomplete="username" placeholder="ops@company.com" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
         <div>
           <label for="authPassword" class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
-          <input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="••••••••" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input id="authPassword" name="password" type="password" required minlength="6" autocomplete="current-password" placeholder="••••••••" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
 
         <p id="authMessage" class="hidden text-xs font-semibold px-3 py-2 rounded-lg"></p>
@@ -547,14 +547,17 @@
       const btnUp = document.getElementById('authModeSignUp');
       const submitBtn = document.getElementById('authSubmitBtn');
       setAuthMessage('');
+      const pwdInput = document.getElementById('authPassword');
       if (mode === 'signin') {
         btnIn.className = 'flex-1 py-1.5 rounded-lg bg-white text-indigo-700 shadow-sm transition';
         btnUp.className = 'flex-1 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
         submitBtn.textContent = 'Sign In';
+        if (pwdInput) pwdInput.setAttribute('autocomplete', 'current-password');
       } else {
         btnUp.className = 'flex-1 py-1.5 rounded-lg bg-white text-indigo-700 shadow-sm transition';
         btnIn.className = 'flex-1 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
         submitBtn.textContent = 'Create Account';
+        if (pwdInput) pwdInput.setAttribute('autocomplete', 'new-password');
       }
     }
 
@@ -1570,6 +1573,16 @@
             if (error) {
               setAuthMessage(error.message, true);
             } else {
+              // Trigger browser Password Manager save prompt where supported
+              try {
+                if (window.PasswordCredential && navigator.credentials?.store) {
+                  const cred = new window.PasswordCredential({ id: email, password });
+                  await navigator.credentials.store(cred);
+                }
+              } catch (_err) {}
+              if (window.location.hash !== '#dashboard') {
+                history.replaceState(null, '', '#dashboard');
+              }
               await applySession(data.session);
             }
           } else {
